@@ -1,0 +1,841 @@
+{% extends "base.html" %}
+{% block title %}Fever & Malaria Module{% endblock %}
+{% block content %}
+<style>
+.clinical-card {
+    background: white;
+    border-radius: 15px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    border-left: 4px solid #e74c3c;
+}
+.symptom-section {
+    background-color: #f8f9fa;
+    padding: 15px;
+    border-radius: 10px;
+    margin-bottom: 15px;
+}
+.symptom-section h6 {
+    color: #495057;
+    margin-bottom: 10px;
+    font-weight: 600;
+}
+.clinical-notes {
+    background-color: #fff8e7;
+    border-left: 4px solid #ffc107;
+    padding: 15px;
+    border-radius: 8px;
+    margin: 15px 0;
+}
+.triage-red {
+    background-color: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+    padding: 15px;
+    border-radius: 5px;
+    font-weight: bold;
+}
+.triage-yellow {
+    background-color: #fff3cd;
+    color: #856404;
+    border: 1px solid #ffeeba;
+    padding: 15px;
+    border-radius: 5px;
+    font-weight: bold;
+}
+.triage-green {
+    background-color: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+    padding: 15px;
+    border-radius: 5px;
+    font-weight: bold;
+}
+.who-diagnosis {
+    border-left: 4px solid #0d6efd;
+    background-color: #e7f3ff;
+    padding: 20px;
+    border-radius: 10px;
+    height: 100%;
+}
+.ai-diagnosis {
+    border-left: 4px solid #9b59b6;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 20px;
+    border-radius: 10px;
+    height: 100%;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+.ai-diagnosis hr {
+    border-color: rgba(255,255,255,0.3);
+}
+.risk-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 0.7rem;
+    margin-left: 5px;
+}
+.risk-high { background: #dc3545; color: white; }
+.risk-moderate { background: #ffc107; color: black; }
+.risk-low { background: #28a745; color: white; }
+</style>
+
+<div class="row mb-4">
+    <div class="col">
+        <h2><i class="bi bi-thermometer-half text-danger"></i> Fever & Malaria Module</h2>
+        <p class="text-muted">Arada Health Center - Comprehensive Fever Assessment with AI-Powered Differential Diagnosis</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-10 mx-auto">
+        <div class="clinical-card">
+            <h4><i class="bi bi-clipboard2-pulse"></i> Comprehensive Clinical Assessment</h4>
+            
+            <!-- Facility and Physician Info -->
+            <div class="row mt-3">
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">Health Facility</label>
+                        <input type="text" id="healthFacility" class="form-control" value="Arada Health Center" readonly>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">Physician Name</label>
+                        <input type="text" id="physicianName" class="form-control" placeholder="Your name">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">Patient Phone</label>
+                        <input type="tel" id="patientPhone" class="form-control" placeholder="Contact number">
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Patient Demographics -->
+            <h5 class="mt-4">Patient Demographics</h5>
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">Patient Name</label>
+                        <input type="text" id="patientName" class="form-control" placeholder="Enter patient name">
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="mb-3">
+                        <label class="form-label">Age</label>
+                        <input type="number" id="age" class="form-control" min="0" max="120">
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="mb-3">
+                        <label class="form-label">Sex</label>
+                        <select id="sex" class="form-control">
+                            <option value="male">Male</option>
+                            <option value="female">Female</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="mb-3">
+                        <label class="form-label">Weight (kg)</label>
+                        <input type="number" id="weight" class="form-control" step="0.1">
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="mb-3">
+                        <label class="form-label">Occupation</label>
+                        <input type="text" id="occupation" class="form-control" placeholder="Farmer, Student, etc.">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Illness Timeline -->
+            <h5 class="mt-4">Illness Timeline</h5>
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="mb-3">
+                        <label class="form-label">Date of Onset</label>
+                        <input type="date" id="onsetDate" class="form-control">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="mb-3">
+                        <label class="form-label">Duration (days)</label>
+                        <input type="number" id="duration" class="form-control" placeholder="Days">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="mb-3">
+                        <label class="form-label">Fever Pattern</label>
+                        <select id="feverPattern" class="form-control">
+                            <option value="">Select pattern</option>
+                            <option value="continuous">Continuous (constant)</option>
+                            <option value="intermittent">Intermittent (comes and goes)</option>
+                            <option value="remittent">Remittent (fluctuates but never normal)</option>
+                            <option value="relapsing">Relapsing (periods of fever with normal intervals)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="mb-3">
+                        <label class="form-label">Highest Temperature</label>
+                        <input type="number" id="maxTemp" class="form-control" step="0.1" placeholder="°C">
+                    </div>
+                </div>
+            </div>
+
+            <h5 class="mt-4">Vital Signs</h5>
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="mb-3">
+                        <label class="form-label">Temperature (°C)</label>
+                        <input type="number" id="temperature" class="form-control" step="0.1">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="mb-3">
+                        <label class="form-label">Heart Rate (bpm)</label>
+                        <input type="number" id="heartRate" class="form-control">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="mb-3">
+                        <label class="form-label">Respiratory Rate</label>
+                        <input type="number" id="respRate" class="form-control">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="mb-3">
+                        <label class="form-label">Blood Pressure</label>
+                        <input type="text" id="bp" class="form-control" placeholder="120/80">
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="mb-3">
+                        <label class="form-label">O2 Saturation (%)</label>
+                        <input type="number" id="o2Sat" class="form-control" step="1" min="70" max="100">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="mb-3">
+                        <label class="form-label">Blood Glucose (mg/dL)</label>
+                        <input type="number" id="bloodSugar" class="form-control">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="mb-3">
+                        <label class="form-label">MUAC (cm)</label>
+                        <input type="number" id="muac" class="form-control" step="0.1">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="mb-3">
+                        <label class="form-label">Hydration Status</label>
+                        <select id="hydration" class="form-control">
+                            <option value="">Select</option>
+                            <option value="normal">Normal</option>
+                            <option value="some_dehydration">Some Dehydration</option>
+                            <option value="severe_dehydration">Severe Dehydration</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Malaria Testing -->
+            <h5 class="mt-4">Malaria Testing</h5>
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">Rapid Diagnostic Test (RDT)</label>
+                        <select id="rdtResult" class="form-control">
+                            <option value="not_done">Not Done</option>
+                            <option value="negative">Negative</option>
+                            <option value="positive">Positive - P. falciparum</option>
+                            <option value="positive_non">Positive - Non-falciparum</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">Microscopy</label>
+                        <select id="microscopy" class="form-control">
+                            <option value="not_done">Not Done</option>
+                            <option value="negative">Negative</option>
+                            <option value="positive">Positive</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">Parasite Density</label>
+                        <input type="text" id="parasiteDensity" class="form-control" placeholder="If positive (parasites/µL)">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detailed Symptoms by System -->
+            <h5 class="mt-4">Detailed Symptoms</h5>
+            
+            <!-- General Symptoms -->
+            <div class="symptom-section">
+                <h6><i class="bi bi-person"></i> General Symptoms</h6>
+                <div class="row">
+                    <div class="col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" id="symFever"><label class="form-check-label">Fever</label></div></div>
+                    <div class="col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" id="symChills"><label class="form-check-label">Chills / Rigors</label></div></div>
+                    <div class="col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" id="symSweats"><label class="form-check-label">Night sweats</label></div></div>
+                    <div class="col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" id="symFatigue"><label class="form-check-label">Fatigue / Malaise</label></div></div>
+                    <div class="col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" id="symWeightLoss"><label class="form-check-label">Weight loss</label></div></div>
+                    <div class="col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" id="symAnorexia"><label class="form-check-label">Loss of appetite</label></div></div>
+                </div>
+            </div>
+            
+            <!-- Neurological Symptoms -->
+            <div class="symptom-section">
+                <h6><i class="bi bi-brain"></i> Neurological Symptoms</h6>
+                <div class="row">
+                    <div class="col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" id="symHeadache"><label class="form-check-label">Headache</label></div></div>
+                    <div class="col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" id="symConfusion"><label class="form-check-label">Confusion</label></div></div>
+                    <div class="col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" id="symSeizures"><label class="form-check-label">Seizures</label></div></div>
+                    <div class="col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" id="symNeckStiffness"><label class="form-check-label">Neck stiffness</label></div></div>
+                </div>
+            </div>
+            
+            <!-- Respiratory Symptoms -->
+            <div class="symptom-section">
+                <h6><i class="bi bi-lungs"></i> Respiratory Symptoms</h6>
+                <div class="row">
+                    <div class="col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" id="symCough"><label class="form-check-label">Cough</label></div></div>
+                    <div class="col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" id="symSputum"><label class="form-check-label">Sputum production</label></div></div>
+                    <div class="col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" id="symShortnessBreath"><label class="form-check-label">Shortness of breath</label></div></div>
+                    <div class="col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" id="symChestPain"><label class="form-check-label">Chest pain</label></div></div>
+                </div>
+            </div>
+            
+            <!-- Gastrointestinal Symptoms -->
+            <div class="symptom-section">
+                <h6><i class="bi bi-stomach"></i> Gastrointestinal Symptoms</h6>
+                <div class="row">
+                    <div class="col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" id="symNausea"><label class="form-check-label">Nausea</label></div></div>
+                    <div class="col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" id="symVomiting"><label class="form-check-label">Vomiting</label></div></div>
+                    <div class="col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" id="symDiarrhea"><label class="form-check-label">Diarrhea</label></div></div>
+                    <div class="col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" id="symAbdominalPain"><label class="form-check-label">Abdominal pain</label></div></div>
+                    <div class="col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" id="symJaundice"><label class="form-check-label">Jaundice</label></div></div>
+                </div>
+            </div>
+            
+            <!-- Musculoskeletal Symptoms -->
+            <div class="symptom-section">
+                <h6><i class="bi bi-person-walking"></i> Musculoskeletal Symptoms</h6>
+                <div class="row">
+                    <div class="col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" id="symMyalgia"><label class="form-check-label">Muscle aches</label></div></div>
+                    <div class="col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" id="symArthralgia"><label class="form-check-label">Joint pain</label></div></div>
+                    <div class="col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" id="symBackPain"><label class="form-check-label">Back pain</label></div></div>
+                </div>
+            </div>
+            
+            <!-- Severe Malaria Criteria (WHO) -->
+            <h5 class="mt-4">Severe Malaria Criteria (WHO)</h5>
+            <div class="malaria-alert">
+                <div class="row">
+                    <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="severeConsciousness"><label class="form-check-label">Impaired consciousness</label></div></div>
+                    <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="severeRespiratory"><label class="form-check-label">Respiratory distress</label></div></div>
+                    <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="severeConvulsions"><label class="form-check-label">Multiple convulsions</label></div></div>
+                    <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="severeShock"><label class="form-check-label">Shock (BP <90/60)</label></div></div>
+                    <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="severeJaundice"><label class="form-check-label">Jaundice</label></div></div>
+                    <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="severeBleeding"><label class="form-check-label">Abnormal bleeding</label></div></div>
+                </div>
+            </div>
+
+            <!-- Risk Factors -->
+            <h5 class="mt-4">Risk Factors</h5>
+            <div class="row">
+                <div class="col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" id="riskPregnancy"><label class="form-check-label">Pregnant</label></div></div>
+                <div class="col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" id="riskChild"><label class="form-check-label">Child under 5</label></div></div>
+                <div class="col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" id="riskElderly"><label class="form-check-label">Elderly (>65)</label></div></div>
+                <div class="col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" id="riskHIV"><label class="form-check-label">HIV positive</label></div></div>
+                <div class="col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" id="riskDiabetes"><label class="form-check-label">Diabetes</label></div></div>
+                <div class="col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" id="riskHypertension"><label class="form-check-label">Hypertension</label></div></div>
+                <div class="col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" id="riskImmunocompromised"><label class="form-check-label">Immunocompromised</label></div></div>
+                <div class="col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" id="riskMalnutrition"><label class="form-check-label">Malnutrition</label></div></div>
+            </div>
+
+            <!-- Exposure & Travel History -->
+            <h5 class="mt-4">Exposure & Travel History</h5>
+            <div class="row">
+                <div class="col-md-4"><div class="mb-3"><label class="form-label">Travel in last 30 days</label><select id="travelHistory" class="form-control"><option value="no">No</option><option value="yes">Yes - within Ethiopia</option><option value="international">Yes - International</option></select></div></div>
+                <div class="col-md-4"><div class="mb-3"><label class="form-label">Travel Location</label><input type="text" id="travelLocation" class="form-control" placeholder="Specific region/country"></div></div>
+                <div class="col-md-4"><div class="mb-3"><label class="form-label">Mosquito exposure</label><select id="mosquitoExposure" class="form-control"><option value="unknown">Unknown</option><option value="no">No</option><option value="yes">Yes</option><option value="frequent">Frequent</option></select></div></div>
+            </div>
+            <div class="row">
+                <div class="col-md-4"><div class="mb-3"><label class="form-label">Animal contact</label><input type="text" id="animalContact" class="form-control" placeholder="Any animal contact"></div></div>
+                <div class="col-md-4"><div class="mb-3"><label class="form-label">Water source</label><input type="text" id="waterSource" class="form-control" placeholder="Tap, well, river"></div></div>
+                <div class="col-md-4"><div class="mb-3"><label class="form-label">Food source</label><input type="text" id="foodSource" class="form-control" placeholder="Home, street, restaurant"></div></div>
+            </div>
+
+            <!-- Previous Treatments -->
+            <h5 class="mt-4">Previous Treatments</h5>
+            <div class="row"><div class="col-md-12"><div class="mb-3"><label class="form-label">Medications taken</label><input type="text" id="previousMeds" class="form-control" placeholder="Antimalarials, antibiotics, antipyretics"></div></div></div>
+            <div class="row"><div class="col-md-12"><div class="mb-3"><label class="form-label">Response to treatment</label><textarea id="treatmentResponse" class="form-control" rows="2" placeholder="Describe response to any treatments taken"></textarea></div></div></div>
+
+            <!-- Clinical Notes -->
+            <div class="clinical-notes">
+                <h5><i class="bi bi-pencil-square"></i> Clinical Notes</h5>
+                <div class="mb-3">
+                    <label class="form-label">Additional clinical observations</label>
+                    <textarea id="clinicalNotes" class="form-control" rows="3" placeholder="Any other relevant clinical findings, physical exam findings, or observations..."></textarea>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="d-flex gap-2 mt-4">
+                <button class="btn btn-danger flex-grow-1" onclick="assessFever()">
+                    <i class="bi bi-thermometer-half"></i> Assess
+                </button>
+                <button class="btn btn-outline-secondary" onclick="resetForm()">
+                    <i class="bi bi-arrow-repeat"></i> Reset
+                </button>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div id="resultsSection" class="mt-4" style="display: none;">
+            <div class="clinical-card">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4 class="mb-0"><i class="bi bi-clipboard2-check"></i> Assessment Results</h4>
+                    <div id="triageResult" class="triage-green"></div>
+                </div>
+
+                <!-- Diagnosis Comparison Side by Side -->
+                <div class="row mt-4">
+                    <!-- WHO Syndromic Diagnosis -->
+                    <div class="col-md-6 mb-3">
+                        <div class="who-diagnosis">
+                            <h5><i class="bi bi-journal-text"></i> WHO Syndromic Diagnosis</h5>
+                            <h3 id="whoDiagnosis" class="text-center text-primary"></h3>
+                            <p id="whoDetails" class="text-muted text-center"></p>
+                            <hr>
+                            <p><strong>Criteria:</strong> <span id="whoCriteria"></span></p>
+                            <p><strong>Treatment:</strong> <span id="whoTreatment"></span></p>
+                            <p><strong>Referral:</strong> <span id="whoReferral"></span></p>
+                        </div>
+                    </div>
+                    
+                    <!-- AI-Assisted Diagnosis -->
+                    <div class="col-md-6 mb-3">
+                        <div class="ai-diagnosis">
+                            <h5><i class="bi bi-robot"></i> AI-Assisted Diagnosis</h5>
+                            <div id="aiDiagnosisContent">
+                                <h3 id="aiDiagnosis" class="text-center">Analyzing...</h3>
+                                <p id="aiDetails" class="text-center opacity-75">AI is processing clinical data...</p>
+                                <hr>
+                                <p><strong>Confidence:</strong> <span id="aiConfidence">--</span></p>
+                                <div id="aiDifferential"></div>
+                                <div id="aiRedFlags"></div>
+                                <p><strong>Recommendation:</strong> <span id="aiRecommendation">Please wait...</span></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Unified Treatment Plan -->
+                <div class="card mb-3 mt-3">
+                    <div class="card-header bg-info text-white">
+                        <h5>Treatment Plan Comparison</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <strong><i class="bi bi-journal-text"></i> WHO Recommended:</strong>
+                                <p id="whoTreatmentPlan" class="mb-0"></p>
+                            </div>
+                            <div class="col-md-6">
+                                <strong><i class="bi bi-robot"></i> AI Recommended:</strong>
+                                <p id="aiTreatmentPlan" class="mb-0"></p>
+                            </div>
+                        </div>
+                        <hr>
+                        <p id="dosage"></p>
+                        <p id="referral"></p>
+                    </div>
+                </div>
+
+                <!-- Follow-up -->
+                <div class="alert alert-warning">
+                    <i class="bi bi-clock"></i> <span id="followUp"></span>
+                </div>
+
+                <!-- Severe Malaria Flag -->
+                <div id="severeFlag" class="alert alert-danger" style="display: none;">
+                    <i class="bi bi-exclamation-triangle"></i> 
+                    <strong>SEVERE MALARIA - URGENT REFERRAL</strong>
+                    <p class="mb-0 small">IV Artesunate and hospital care required</p>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="d-flex gap-2 mt-3">
+                    <button class="btn btn-primary flex-grow-1" onclick="proceedToModule()">
+                        <i class="bi bi-arrow-right"></i> Proceed to Management
+                    </button>
+                    <button class="btn btn-outline-secondary" onclick="resetForm()">
+                        New Assessment
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function resetForm() {
+    document.getElementById('resultsSection').style.display = 'none';
+    const inputs = document.querySelectorAll('input, select, textarea');
+    inputs.forEach(input => {
+        if (input.type === 'checkbox') input.checked = false;
+        else if (input.type !== 'button' && input.type !== 'submit') input.value = '';
+    });
+    document.getElementById('rdtResult').value = 'not_done';
+    document.getElementById('microscopy').value = 'not_done';
+    document.getElementById('travelHistory').value = 'no';
+    document.getElementById('healthFacility').value = 'Arada Health Center';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function proceedToModule() {
+    alert('Proceed to clinical management');
+}
+
+function updateWHOSyndromicManagement(patientData, testPositive, severeCount, pregnant) {
+    let whoDiagnosis = '', whoDetails = '', whoCriteria = '', whoTreatment = '', whoReferral = '';
+    
+    if (severeCount > 0 && testPositive) {
+        whoDiagnosis = 'SEVERE MALARIA';
+        whoDetails = 'Confirmed malaria with severity criteria';
+        whoCriteria = 'Presence of one or more severe malaria criteria';
+        whoTreatment = 'IV Artesunate 2.4mg/kg at 0, 12, 24, 48 hours, then ACT';
+        whoReferral = 'URGENT - Immediate hospital referral';
+    }
+    else if (testPositive) {
+        whoDiagnosis = 'UNCOMPLICATED MALARIA';
+        whoDetails = 'Confirmed malaria, able to take oral medication';
+        whoCriteria = 'Positive malaria test without severe features';
+        if (pregnant) {
+            whoTreatment = 'Quinine + Clindamycin (first trimester) or ACT (second/third trimester)';
+            whoReferral = 'Refer to ANC clinic';
+        } else {
+            whoTreatment = 'Artemether-Lumefantrine (Coartem)';
+            whoReferral = 'Complete full course at home';
+        }
+    }
+    else if ((patientData.symptoms.includes('Fever') || patientData.symptoms.includes('Chills/Rigors')) && 
+             (patientData.travel_history === 'yes' || patientData.travel_history === 'resident')) {
+        whoDiagnosis = 'SUSPECTED MALARIA';
+        whoDetails = 'Clinical suspicion - test required';
+        whoCriteria = 'Fever + epidemiological risk without confirmatory test';
+        whoTreatment = 'Perform RDT/microscopy before treatment';
+        whoReferral = 'Test immediately';
+    }
+    else if (patientData.symptoms.includes('Fever')) {
+        whoDiagnosis = 'ACUTE FEBRILE ILLNESS';
+        whoDetails = 'Malaria test negative or not indicated';
+        whoCriteria = 'Fever without evidence of malaria';
+        whoTreatment = 'Symptomatic treatment';
+        whoReferral = 'Consider other causes: viral, bacterial, UTI';
+    }
+    else {
+        whoDiagnosis = 'NO FEBRILE ILLNESS';
+        whoDetails = 'Afebrile at presentation';
+        whoCriteria = 'No fever reported';
+        whoTreatment = 'Not indicated';
+        whoReferral = 'Evaluate for other conditions';
+    }
+    
+    document.getElementById('whoDiagnosis').textContent = whoDiagnosis;
+    document.getElementById('whoDetails').textContent = whoDetails;
+    document.getElementById('whoCriteria').textContent = whoCriteria;
+    document.getElementById('whoTreatment').textContent = whoTreatment;
+    document.getElementById('whoReferral').textContent = whoReferral;
+    document.getElementById('whoTreatmentPlan').textContent = whoTreatment;
+    
+    return whoTreatment;
+}
+
+function assessFever() {
+    console.log("Fever assessment started");
+    
+    // Collect all data for AI
+    const patientData = {
+        age: parseInt(document.getElementById('age').value) || 0,
+        sex: document.getElementById('sex').value,
+        pregnant: document.getElementById('riskPregnancy').checked ? 'Yes' : 'No',
+        weight: parseFloat(document.getElementById('weight').value) || 0,
+        occupation: document.getElementById('occupation').value || '',
+        onset_date: document.getElementById('onsetDate').value || '',
+        duration: parseInt(document.getElementById('duration').value) || 0,
+        fever_pattern: document.getElementById('feverPattern').value || '',
+        max_temp: parseFloat(document.getElementById('maxTemp').value) || 0,
+        temp: parseFloat(document.getElementById('temperature').value) || 37.0,
+        heart_rate: parseInt(document.getElementById('heartRate').value) || 80,
+        resp_rate: parseInt(document.getElementById('respRate').value) || 16,
+        bp: document.getElementById('bp').value || '',
+        o2_sat: parseInt(document.getElementById('o2Sat').value) || 98,
+        blood_sugar: parseInt(document.getElementById('bloodSugar').value) || 0,
+        muac: parseFloat(document.getElementById('muac').value) || 0,
+        hydration: document.getElementById('hydration').value || '',
+        rdt_result: document.getElementById('rdtResult').value,
+        microscopy: document.getElementById('microscopy').value,
+        parasite_density: document.getElementById('parasiteDensity').value || '',
+        symptoms: [
+            document.getElementById('symFever').checked ? 'Fever' : null,
+            document.getElementById('symChills').checked ? 'Chills/Rigors' : null,
+            document.getElementById('symSweats').checked ? 'Night sweats' : null,
+            document.getElementById('symFatigue').checked ? 'Fatigue' : null,
+            document.getElementById('symWeightLoss').checked ? 'Weight loss' : null,
+            document.getElementById('symAnorexia').checked ? 'Loss of appetite' : null,
+            document.getElementById('symHeadache').checked ? 'Headache' : null,
+            document.getElementById('symConfusion').checked ? 'Confusion' : null,
+            document.getElementById('symSeizures').checked ? 'Seizures' : null,
+            document.getElementById('symNeckStiffness').checked ? 'Neck stiffness' : null,
+            document.getElementById('symCough').checked ? 'Cough' : null,
+            document.getElementById('symSputum').checked ? 'Sputum production' : null,
+            document.getElementById('symShortnessBreath').checked ? 'Shortness of breath' : null,
+            document.getElementById('symChestPain').checked ? 'Chest pain' : null,
+            document.getElementById('symNausea').checked ? 'Nausea' : null,
+            document.getElementById('symVomiting').checked ? 'Vomiting' : null,
+            document.getElementById('symDiarrhea').checked ? 'Diarrhea' : null,
+            document.getElementById('symAbdominalPain').checked ? 'Abdominal pain' : null,
+            document.getElementById('symJaundice').checked ? 'Jaundice' : null,
+            document.getElementById('symMyalgia').checked ? 'Muscle aches' : null,
+            document.getElementById('symArthralgia').checked ? 'Joint pain' : null,
+            document.getElementById('symBackPain').checked ? 'Back pain' : null
+        ].filter(Boolean),
+        severe_criteria: [
+            document.getElementById('severeConsciousness').checked ? 'Impaired consciousness' : null,
+            document.getElementById('severeRespiratory').checked ? 'Respiratory distress' : null,
+            document.getElementById('severeConvulsions').checked ? 'Multiple convulsions' : null,
+            document.getElementById('severeShock').checked ? 'Shock' : null,
+            document.getElementById('severeJaundice').checked ? 'Jaundice' : null,
+            document.getElementById('severeBleeding').checked ? 'Abnormal bleeding' : null
+        ].filter(Boolean),
+        risk_factors: [
+            document.getElementById('riskPregnancy').checked ? 'Pregnancy' : null,
+            document.getElementById('riskChild').checked ? 'Child under 5' : null,
+            document.getElementById('riskElderly').checked ? 'Elderly >65' : null,
+            document.getElementById('riskHIV').checked ? 'HIV positive' : null,
+            document.getElementById('riskDiabetes').checked ? 'Diabetes' : null,
+            document.getElementById('riskHypertension').checked ? 'Hypertension' : null,
+            document.getElementById('riskImmunocompromised').checked ? 'Immunocompromised' : null,
+            document.getElementById('riskMalnutrition').checked ? 'Malnutrition' : null
+        ].filter(Boolean),
+        travel_history: document.getElementById('travelHistory').value,
+        travel_location: document.getElementById('travelLocation').value || '',
+        mosquito_exposure: document.getElementById('mosquitoExposure').value || '',
+        animal_contact: document.getElementById('animalContact').value || '',
+        water_source: document.getElementById('waterSource').value || '',
+        food_source: document.getElementById('foodSource').value || '',
+        previous_medications: document.getElementById('previousMeds').value || '',
+        treatment_response: document.getElementById('treatmentResponse').value || '',
+        clinical_notes: document.getElementById('clinicalNotes').value || '',
+        physician_name: document.getElementById('physicianName').value || '',
+        patient_phone: document.getElementById('patientPhone').value || '',
+        patient_name: document.getElementById('patientName').value || 'Anonymous'
+    };
+    
+    const testPositive = (patientData.rdt_result.includes('positive') || patientData.microscopy === 'positive');
+    const severeCount = patientData.severe_criteria.length;
+    const pregnant = patientData.risk_factors.includes('Pregnancy');
+    
+    // Update WHO Syndromic Management
+    const whoTreatment = updateWHOSyndromicManagement(patientData, testPositive, severeCount, pregnant);
+    
+    // Calculate triage
+    let score = 0;
+    if (patientData.temp >= 39) score += 3;
+    else if (patientData.temp >= 38) score += 1;
+    if (patientData.heart_rate > 120) score += 2;
+    if (patientData.resp_rate > 30) score += 2;
+    if (severeCount > 0) score += severeCount * 3;
+    
+    let triage = 'GREEN';
+    if (score >= 7 || severeCount > 0) triage = 'RED';
+    else if (score >= 4) triage = 'YELLOW';
+    
+    const triageDiv = document.getElementById('triageResult');
+    triageDiv.textContent = `TRIAGE: ${triage} (Level ${score}/10)`;
+    triageDiv.className = triage === 'RED' ? 'triage-red' : (triage === 'YELLOW' ? 'triage-yellow' : 'triage-green');
+    
+    // Call AI diagnosis
+    document.getElementById('aiDiagnosis').textContent = '🔄 Analyzing...';
+    document.getElementById('aiConfidence').textContent = '--';
+    document.getElementById('aiDetails').textContent = 'AI is processing clinical data...';
+    document.getElementById('aiRecommendation').textContent = 'Please wait...';
+    // Call AI diagnosis
+    document.getElementById('aiDiagnosis').textContent = '🔄 Analyzing...';
+    document.getElementById('aiConfidence').textContent = '--';
+    document.getElementById('aiDetails').innerHTML = 'AI is processing clinical data...';
+    document.getElementById('aiRecommendation').innerHTML = 'Please wait...';
+
+fetch('/api/ai-fever-diagnosis', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    credentials: 'same-origin',
+    body: JSON.stringify(patientData)
+})
+.then(response => response.json())
+.then(aiResult => {
+    console.log("AI Diagnosis result:", aiResult);
+    
+    // Display Primary Diagnosis with Probability
+    let primaryDiagnosis = aiResult.primary_diagnosis || 'Analysis complete';
+    let probability = aiResult.probability || 'N/A';
+
+    // Format probability display
+    let probDisplay = probability;
+    if (probability !== 'N/A' && !probability.includes('%')) {
+        probDisplay = `${probability}%`;
+    }
+
+    document.getElementById('aiDiagnosis').innerHTML = `${primaryDiagnosis} <span class="badge bg-light text-dark ms-2">Probability: ${probDisplay}</span>`;
+    document.getElementById('aiConfidence').innerHTML = probDisplay;
+    
+    // Build Professional Clinical Reasoning
+    let reasoningHtml = `<div class="card bg-dark bg-opacity-25 mb-3">
+        <div class="card-body">
+            <strong>Clinical Reasoning:</strong><br>
+            ${aiResult.clinical_reasoning || 'Based on available evidence'}
+        </div>
+    </div>`;
+    
+    // Build Differential Diagnosis Table
+    let differentialHtml = '';
+    if (aiResult.differential_diagnosis && aiResult.differential_diagnosis.length > 0) {
+        differentialHtml = '<div class="mt-3"><strong>📊 Differential Diagnosis:</strong><div class="table-responsive mt-2"><table class="table table-sm table-borderless text-white"><thead><tr><th>Condition</th><th>Probability</th><th>Rationale</th></tr></thead><tbody>';
+        aiResult.differential_diagnosis.forEach(ddx => {
+            let probClass = '';
+            let probNum = parseInt(ddx.probability);
+            if (probNum >= 70) probClass = 'bg-danger';
+            else if (probNum >= 40) probClass = 'bg-warning text-dark';
+            else probClass = 'bg-secondary';
+            differentialHtml += `<tr><td><strong>${ddx.condition}</strong></td>
+                <td><span class="badge ${probClass}">${ddx.probability}</span></td>
+                <td><small>${ddx.rationale}</small></td></tr>`;
+        });
+        differentialHtml += '</tbody></table></div></div>';
+    }
+    
+    // Build Recommended Tests
+    let testsHtml = '';
+    if (aiResult.recommended_tests && aiResult.recommended_tests.length > 0) {
+        testsHtml = '<div class="mt-3"><strong>🔬 Recommended Diagnostic Tests:</strong><ul class="mt-2 mb-0">';
+        aiResult.recommended_tests.forEach(test => {
+            testsHtml += `<li>${test}</li>`;
+        });
+        testsHtml += '</ul></div>';
+    }
+    
+    // Build Empiric Treatment Recommendation
+    let treatmentHtml = '';
+    if (aiResult.empiric_treatment) {
+        // Check if empiric_treatment is an object (new format) or string (old format)
+        if (typeof aiResult.empiric_treatment === 'object') {
+            const tx = aiResult.empiric_treatment;
+            treatmentHtml = `<div class="mt-3"><strong>💊 Empiric Treatment Recommendation:</strong>
+                <div class="card mt-2" style="background: rgba(255,255,255,0.1);">
+                    <div class="card-body p-2">
+                        <table class="table table-sm table-borderless text-white mb-0">
+                            <tr><td width="100"><strong>Medication:</strong></td><td>${tx.drug_name || 'Not specified'}</td></tr>
+                            <tr><td><strong>Dosage:</strong></td><td>${tx.dosage || 'Not specified'}</td></tr>
+                            <tr><td><strong>Frequency:</strong></td><td>${tx.frequency || 'Not specified'}</td></tr>
+                            <tr><td><strong>Duration:</strong></td><td>${tx.duration || 'Not specified'}</td></tr>
+                            <tr><td><strong>Route:</strong></td><td>${tx.route || 'Not specified'}</td></tr>
+                            ${tx.special_instructions ? `<tr><td><strong>Instructions:</strong></td><td>${tx.special_instructions}</td></tr>` : ''}
+                        </table>
+                    </div>
+                </div>
+            </div>`;
+            // Also set the recommendation text
+            document.getElementById('aiRecommendation').innerHTML = `${tx.drug_name} ${tx.dosage} ${tx.frequency} for ${tx.duration}`;
+            document.getElementById('aiTreatmentPlan').innerHTML = `${tx.drug_name} ${tx.dosage} - ${tx.frequency} for ${tx.duration}`;
+        } else {
+            // Old format - string
+            treatmentHtml = `<div class="mt-3"><strong>💊 Empiric Treatment Recommendation:</strong><div class="p-2 bg-success bg-opacity-25 rounded mt-1">${aiResult.empiric_treatment}</div></div>`;
+            document.getElementById('aiRecommendation').innerHTML = aiResult.empiric_treatment;
+            document.getElementById('aiTreatmentPlan').innerHTML = aiResult.empiric_treatment;
+        }
+    } else {
+        treatmentHtml = `<div class="mt-3"><strong>💊 Empiric Treatment Recommendation:</strong><div class="p-2 bg-warning bg-opacity-25 rounded mt-1">Follow WHO guidelines</div></div>`;
+        document.getElementById('aiRecommendation').innerHTML = 'Follow WHO guidelines';
+        document.getElementById('aiTreatmentPlan').innerHTML = 'Follow WHO guidelines';
+    }
+    
+    // Build Red Flags
+    let redFlagsHtml = '';
+    if (aiResult.red_flags && aiResult.red_flags.length > 0) {
+        redFlagsHtml = '<div class="mt-3 text-danger"><strong>⚠️ Red Flags - Immediate Attention Required:</strong><ul class="mt-2 mb-0">';
+        aiResult.red_flags.forEach(flag => {
+            redFlagsHtml += `<li>${flag}</li>`;
+        });
+        redFlagsHtml += '</ul></div>';
+    }
+    
+    // Build Referral Recommendation
+    let referralHtml = '';
+    if (aiResult.referral_needed) {
+        referralHtml = '<div class="mt-3 alert alert-danger py-2 mb-0"><strong>🏥 URGENT REFERRAL NEEDED</strong> - Patient requires immediate specialist review</div>';
+    }
+    
+    // Combine all sections
+    let fullDetailsHtml = reasoningHtml + differentialHtml + testsHtml + treatmentHtml + redFlagsHtml + referralHtml;
+    
+    document.getElementById('aiDetails').innerHTML = fullDetailsHtml;
+    document.getElementById('aiRecommendation').innerHTML = aiResult.empiric_treatment || 'Follow WHO guidelines';
+    document.getElementById('aiTreatmentPlan').innerHTML = aiResult.empiric_treatment || 'Follow WHO guidelines';
+    
+    // Also update the AI recommendation in the treatment plan comparison
+    document.getElementById('aiTreatmentPlan').innerHTML = aiResult.empiric_treatment || 'Follow WHO guidelines';
+    
+    // Save to database
+    const saveData = {
+        patient_name: patientData.patient_name,
+        age: patientData.age,
+        temp: patientData.temp,
+        rdt_result: patientData.rdt_result,
+        diagnosis: aiResult.primary_diagnosis || 'Fever',
+        ai_diagnosis: aiResult.primary_diagnosis || '',
+        ai_probability: aiResult.probability || '',
+        severe_malaria: severeCount > 0 ? 1 : 0,
+        triage: triage,
+        triage_score: score,
+        physician_name: patientData.physician_name,
+        patient_phone: patientData.patient_phone,
+        clinical_notes: patientData.clinical_notes
+    };
+    
+    fetch('/api/save-fever', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        credentials: 'same-origin',
+        body: JSON.stringify(saveData)
+    }).catch(error => console.error('Error saving:', error));
+    
+    document.getElementById('resultsSection').style.display = 'block';
+    window.scrollTo({ top: document.getElementById('resultsSection').offsetTop - 100, behavior: 'smooth' });
+})
+.catch(error => {
+    console.error('Error calling AI:', error);
+    document.getElementById('aiDiagnosis').innerHTML = 'Error';
+    document.getElementById('aiConfidence').innerHTML = '0%';
+    document.getElementById('aiDetails').innerHTML = 'Unable to connect to AI service. Please check your connection.';
+    document.getElementById('aiRecommendation').innerHTML = 'Use WHO guidelines';
+    document.getElementById('resultsSection').style.display = 'block';
+});
+}
+</script>
+{% endblock %}

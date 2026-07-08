@@ -1,0 +1,273 @@
+{% extends "base.html" %}
+{% block title %}Audit Logs{% endblock %}
+
+{% block content %}
+<style>
+.audit-entry {
+    border-left: 4px solid;
+    padding: 15px;
+    margin: 10px 0;
+    background-color: #f8f9fa;
+    border-radius: 5px;
+}
+.audit-entry.info { border-left-color: #17a2b8; }
+.audit-entry.success { border-left-color: #28a745; }
+.audit-entry.warning { border-left-color: #ffc107; }
+.audit-entry.error { border-left-color: #dc3545; }
+</style>
+
+<div class="container-fluid mt-4">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2><i class="bi bi-journal-check text-primary"></i> Audit Logs</h2>
+            <p class="text-muted">Complete system audit trail with filters and export</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <span class="badge bg-primary p-3">
+                <i class="bi bi-clock"></i> Total Events: {{ total_logs }}
+            </span>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-white bg-success">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="bi bi-check-circle"></i> Success</h5>
+                    <h2>{{ success_count|default(0) }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-warning">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="bi bi-exclamation-triangle"></i> Warnings</h5>
+                    <h2>{{ warning_count|default(0) }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-danger">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="bi bi-x-circle"></i> Errors</h5>
+                    <h2>{{ error_count|default(0) }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-info">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="bi bi-calendar-day"></i> Today</h5>
+                    <h2>{{ today_count|default(0) }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters Card -->
+    <div class="card mb-4">
+        <div class="card-header bg-white">
+            <h5 class="mb-0"><i class="bi bi-funnel"></i> Filter Logs</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3">
+                    <label class="form-label">Module</label>
+                    <select class="form-select" id="moduleFilter">
+                        <option value="">All Modules</option>
+                        <option value="auth">Authentication</option>
+                        <option value="fever">Fever & Malaria</option>
+                        <option value="respiratory">Respiratory</option>
+                        <option value="sti">STI</option>
+                        <option value="maternal">Maternal</option>
+                        <option value="diarrhea">Diarrhea</option>
+                        <option value="ncd">NCD</option>
+                        <option value="prescription">Prescription</option>
+                        <option value="referral">Referral</option>
+                        <option value="clinical_summary">Clinical Summary</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Event Type</label>
+                    <select class="form-select" id="typeFilter">
+                        <option value="">All Types</option>
+                        <option value="success">Success</option>
+                        <option value="warning">Warning</option>
+                        <option value="error">Error</option>
+                        <option value="info">Info</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">From Date</label>
+                    <input type="date" class="form-control" id="dateFrom">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">To Date</label>
+                    <input type="date" class="form-control" id="dateTo">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">&nbsp;</label>
+                    <button class="btn btn-primary form-control" onclick="applyFilters()">
+                        <i class="bi bi-search"></i> Apply
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Audit Logs Table -->
+    <div class="card">
+        <div class="card-header bg-primary text-white">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5 class="mb-0"><i class="bi bi-list-ul"></i> Audit Trail</h5>
+                </div>
+                <div class="col-md-6 text-end">
+                    <button class="btn btn-sm btn-light" onclick="exportLogs()">
+                        <i class="bi bi-download"></i> Export CSV
+                    </button>
+                    <button class="btn btn-sm btn-danger" onclick="clearOldLogs()">
+                        <i class="bi bi-trash"></i> Clear Old
+                    </button>
+                    <button class="btn btn-sm btn-info" onclick="refreshLogs()">
+                        <i class="bi bi-arrow-clockwise"></i> Refresh
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover" id="auditTable">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Timestamp</th>
+                            <th>User</th>
+                            <th>Module</th>
+                            <th>Event Type</th>
+                            <th>Action</th>
+                            <th>Details</th>
+                            <th>IP Address</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for log in audit_logs %}
+                        <tr>
+                            <td>
+                                <small>{{ log.timestamp }}</small>
+                                <br><span class="badge bg-{{ log.event_type }}">{{ log.event_type }}</span>
+                            </td>
+                            <td>
+                                <strong>{{ log.username }}</strong>
+                                <br><small class="text-muted">ID: {{ log.user_id }}</small>
+                            </td>
+                            <td>
+                                <span class="badge 
+                                    {% if log.module == 'auth' %}bg-info
+                                    {% elif log.module in ['fever','respiratory','sti','maternal','diarrhea','ncd'] %}bg-primary
+                                    {% elif log.module in ['prescription','referral'] %}bg-success
+                                    {% else %}bg-secondary{% endif %}">
+                                    {{ log.module }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="badge 
+                                    {% if log.event_type == 'success' %}bg-success
+                                    {% elif log.event_type == 'warning' %}bg-warning
+                                    {% elif log.event_type == 'error' %}bg-danger
+                                    {% else %}bg-info{% endif %}">
+                                    {{ log.event_type }}
+                                </span>
+                            </td>
+                            <td>{{ log.action }}</td>
+                            <td>
+                                <small>{{ log.details|default('-') }}</small>
+                                {% if log.patient_id %}
+                                <br><span class="badge bg-secondary">Patient: {{ log.patient_id }}</span>
+                                {% endif %}
+                            </td>
+                            <td><small>{{ log.ip_address|default('127.0.0.1') }}</small></td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-5">
+                                <i class="bi bi-inbox" style="font-size: 3rem;"></i>
+                                <p class="mt-3">No audit logs found</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Pagination -->
+            {% if total_pages > 1 %}
+            <nav class="mt-3">
+                <ul class="pagination justify-content-center">
+                    {% if page > 1 %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page-1 }}">Previous</a>
+                    </li>
+                    {% endif %}
+                    
+                    {% for p in range(1, total_pages+1) %}
+                    <li class="page-item {% if p == page %}active{% endif %}">
+                        <a class="page-link" href="?page={{ p }}">{{ p }}</a>
+                    </li>
+                    {% endfor %}
+                    
+                    {% if page < total_pages %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page+1 }}">Next</a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+function applyFilters() {
+    const module = document.getElementById('moduleFilter').value;
+    const type = document.getElementById('typeFilter').value;
+    const dateFrom = document.getElementById('dateFrom').value;
+    const dateTo = document.getElementById('dateTo').value;
+    
+    let url = '{{ url_for("audit_logs") }}?';
+    if (module) url += `module=${module}&`;
+    if (type) url += `type=${type}&`;
+    if (dateFrom) url += `from=${dateFrom}&`;
+    if (dateTo) url += `to=${dateTo}&`;
+    
+    window.location.href = url;
+}
+
+function exportLogs() {
+    // In production, this would call an export endpoint
+    alert('Export functionality - would download CSV file');
+    // window.location.href = '/audit-logs/export';
+}
+
+function clearOldLogs() {
+    if (confirm('Clear logs older than 30 days?')) {
+        alert('Clear old logs functionality - would call API endpoint');
+        // window.location.href = '/audit-logs/clear';
+    }
+}
+
+function refreshLogs() {
+    window.location.reload();
+}
+
+// Set today's date in date inputs
+window.onload = function() {
+    const today = new Date().toISOString().split('T')[0];
+    const thirtyDaysAgo = new Date(Date.now() - 30*24*60*60*1000).toISOString().split('T')[0];
+    
+    document.getElementById('dateTo').value = today;
+    document.getElementById('dateFrom').value = thirtyDaysAgo;
+}
+</script>
+{% endblock %}

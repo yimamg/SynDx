@@ -1,0 +1,724 @@
+cd /home/ubuntu/SynDx/templates
+
+cat > respiratory_module.html << 'EOF'
+{% extends "base.html" %}
+{% block title %}Respiratory & TB Module{% endblock %}
+{% block content %}
+<style>
+.clinical-card {
+    background: white;
+    border-radius: 15px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    border-left: 4px solid #3498db;
+}
+.symptom-section {
+    background-color: #f8f9fa;
+    padding: 15px;
+    border-radius: 10px;
+    margin-bottom: 15px;
+}
+.symptom-section h6 {
+    color: #495057;
+    margin-bottom: 10px;
+    font-weight: 600;
+}
+.clinical-notes {
+    background-color: #fff8e7;
+    border-left: 4px solid #ffc107;
+    padding: 15px;
+    border-radius: 8px;
+    margin: 15px 0;
+}
+.triage-red {
+    background-color: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+    padding: 15px;
+    border-radius: 5px;
+    font-weight: bold;
+}
+.triage-yellow {
+    background-color: #fff3cd;
+    color: #856404;
+    border: 1px solid #ffeeba;
+    padding: 15px;
+    border-radius: 5px;
+    font-weight: bold;
+}
+.triage-green {
+    background-color: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+    padding: 15px;
+    border-radius: 5px;
+    font-weight: bold;
+}
+.who-diagnosis {
+    border-left: 4px solid #0d6efd;
+    background-color: #e7f3ff;
+    padding: 20px;
+    border-radius: 10px;
+    height: 100%;
+}
+.ai-diagnosis {
+    border-left: 4px solid #9b59b6;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 20px;
+    border-radius: 10px;
+    height: 100%;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+.ai-diagnosis hr {
+    border-color: rgba(255,255,255,0.3);
+}
+.resp-rate-box {
+    background-color: #e8f4fd;
+    border-radius: 10px;
+    padding: 20px;
+    text-align: center;
+    margin: 20px 0;
+}
+.resp-rate-value {
+    font-size: 3rem;
+    font-weight: bold;
+    color: #0d6efd;
+}
+.tb-card {
+    background-color: #fff3cd;
+    border-left: 4px solid #fd7e14;
+    border-radius: 10px;
+    padding: 20px;
+    margin: 20px 0;
+}
+.section-divider {
+    border-top: 3px solid #3498db;
+    margin: 30px 0;
+    position: relative;
+}
+.section-divider span {
+    background-color: white;
+    padding: 0 15px;
+    position: absolute;
+    top: -15px;
+    left: 20px;
+    font-weight: bold;
+    color: #3498db;
+}
+</style>
+
+<div class="row mb-4">
+    <div class="col">
+        <h2><i class="bi bi-lungs text-primary"></i> Respiratory & TB Module</h2>
+        <p class="text-muted">Arada Health Center - WHO/IMCI-Based Pneumonia Classification and TB Screening with AI-Powered Diagnosis</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-10 mx-auto">
+        <div class="clinical-card">
+            <h4><i class="bi bi-clipboard2-pulse"></i> Comprehensive Respiratory Assessment</h4>
+            
+            <!-- Facility and Physician Info -->
+            <div class="row mt-3">
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">Health Facility</label>
+                        <input type="text" id="healthFacility" class="form-control" value="Arada Health Center" readonly>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">Physician Name</label>
+                        <input type="text" id="physicianName" class="form-control" placeholder="Your name">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">Patient Phone</label>
+                        <input type="tel" id="patientPhone" class="form-control" placeholder="Contact number">
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Patient Demographics -->
+            <h5 class="mt-4">Patient Demographics</h5>
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">Patient Name</label>
+                        <input type="text" id="patientName" class="form-control" placeholder="Enter patient name">
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="mb-3">
+                        <label class="form-label">Age</label>
+                        <input type="number" id="age" class="form-control" min="0" max="120">
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="mb-3">
+                        <label class="form-label">Age Unit</label>
+                        <select id="ageUnit" class="form-control">
+                            <option value="years" selected>Years</option>
+                            <option value="months">Months</option>
+                            <option value="days">Days</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="mb-3">
+                        <label class="form-label">Sex</label>
+                        <select id="sex" class="form-control">
+                            <option value="male">Male</option>
+                            <option value="female">Female</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="mb-3">
+                        <label class="form-label">Weight (kg)</label>
+                        <input type="number" id="weight" class="form-control" step="0.1">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Illness Timeline -->
+            <h5 class="mt-4">Illness Timeline</h5>
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">Date of Onset</label>
+                        <input type="date" id="onsetDate" class="form-control">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">Duration (days)</label>
+                        <input type="number" id="duration" class="form-control" placeholder="Days">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">Cough Duration (weeks)</label>
+                        <select id="coughDuration" class="form-control">
+                            <option value="<2">< 2 weeks</option>
+                            <option value="2-3">2-3 weeks</option>
+                            <option value="3-4">3-4 weeks</option>
+                            <option value=">4">> 4 weeks</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <h5 class="mt-4">Vital Signs</h5>
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="mb-3">
+                        <label class="form-label">Temperature (°C)</label>
+                        <input type="number" id="temperature" class="form-control" step="0.1">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="resp-rate-box">
+                        <label class="h6">Respiratory Rate</label>
+                        <div class="resp-rate-value" id="respRateDisplay">16</div>
+                        <input type="range" id="respRate" class="form-range" min="10" max="80" value="16" oninput="document.getElementById('respRateDisplay').innerText = this.value">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="mb-3">
+                        <label class="form-label">O2 Saturation (%)</label>
+                        <input type="number" id="spo2" class="form-control" min="60" max="100" placeholder="97">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="mb-3">
+                        <label class="form-label">Heart Rate (bpm)</label>
+                        <input type="number" id="heartRate" class="form-control">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Clinical Signs -->
+            <h5 class="mt-4">Clinical Signs</h5>
+            <div class="row">
+                <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="signChestIndrawing"><label class="form-check-label">Chest indrawing</label></div></div>
+                <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="signStridor"><label class="form-check-label">Stridor at rest</label></div></div>
+                <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="signCyanosis"><label class="form-check-label">Central cyanosis</label></div></div>
+                <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="signWheeze"><label class="form-check-label">Wheezing</label></div></div>
+                <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="signCrackles"><label class="form-check-label">Crackles/crepitations</label></div></div>
+                <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="signNasalFlaring"><label class="form-check-label">Nasal flaring</label></div></div>
+                <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="signGrunting"><label class="form-check-label">Grunting</label></div></div>
+                <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="signHeadNodding"><label class="form-check-label">Head nodding</label></div></div>
+            </div>
+
+            <!-- Danger Signs -->
+            <h5 class="mt-4">Danger Signs (IMCI)</h5>
+            <div class="row">
+                <div class="col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" id="dangerUnableDrink"><label class="form-check-label">Unable to drink/breastfeed</label></div></div>
+                <div class="col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" id="dangerVomiting"><label class="form-check-label">Vomiting everything</label></div></div>
+                <div class="col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" id="dangerConvulsions"><label class="form-check-label">Convulsions</label></div></div>
+                <div class="col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" id="dangerLethargic"><label class="form-check-label">Lethargic/unconscious</label></div></div>
+            </div>
+
+            <!-- TB Symptom Screening -->
+            <div class="tb-card mt-4">
+                <h5><i class="bi bi-exclamation-diamond"></i> WHO TB Symptom Screening</h5>
+                <p class="text-muted">Check any symptoms present</p>
+                <div class="row">
+                    <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="tbCough"><label class="form-check-label">Cough ≥ 2 weeks</label></div></div>
+                    <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="tbNightSweats"><label class="form-check-label">Night sweats</label></div></div>
+                    <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="tbWeightLoss"><label class="form-check-label">Unexplained weight loss</label></div></div>
+                    <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="tbFever"><label class="form-check-label">Fever > 2 weeks</label></div></div>
+                    <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="tbContact"><label class="form-check-label">Known TB contact</label></div></div>
+                    <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="tbHemoptysis"><label class="form-check-label">Hemoptysis (coughing blood)</label></div></div>
+                    <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="tbChestPain"><label class="form-check-label">Chest pain</label></div></div>
+                    <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="tbFatigue"><label class="form-check-label">Fatigue/malaise</label></div></div>
+                </div>
+            </div>
+
+            <!-- Risk Factors -->
+            <h5 class="mt-4">Risk Factors</h5>
+            <div class="row">
+                <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="riskDiabetes"><label class="form-check-label">Diabetes</label></div></div>
+                <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="riskImmuno"><label class="form-check-label">Immunosuppression</label></div></div>
+                <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="riskMalnutrition"><label class="form-check-label">Malnutrition</label></div></div>
+                <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="riskSmoking"><label class="form-check-label">Smoking</label></div></div>
+                <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="riskAlcohol"><label class="form-check-label">Alcohol use disorder</label></div></div>
+                <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="riskCrowded"><label class="form-check-label">Crowded living conditions</label></div></div>
+                <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="riskHIV"><label class="form-check-label">HIV positive</label></div></div>
+            </div>
+
+            <!-- Clinical Notes -->
+            <div class="clinical-notes mt-4">
+                <h5><i class="bi bi-pencil-square"></i> Clinical Notes</h5>
+                <div class="mb-3">
+                    <label class="form-label">Additional clinical observations</label>
+                    <textarea id="clinicalNotes" class="form-control" rows="3" placeholder="Any other relevant clinical findings..."></textarea>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="d-flex gap-2 mt-4">
+                <button class="btn btn-primary flex-grow-1" onclick="assessRespiratory()">
+                    <i class="bi bi-lungs"></i> Assess
+                </button>
+                <button class="btn btn-outline-secondary" onclick="resetForm()">
+                    <i class="bi bi-arrow-repeat"></i> Reset
+                </button>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div id="resultsSection" class="mt-4" style="display: none;">
+            <div class="clinical-card">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4 class="mb-0"><i class="bi bi-clipboard2-check"></i> Assessment Results</h4>
+                    <div id="triageResult" class="triage-green"></div>
+                </div>
+
+                <!-- Diagnosis Comparison Side by Side -->
+                <div class="row mt-4">
+                    <!-- WHO IMCI Classification -->
+                    <div class="col-md-6 mb-3">
+                        <div class="who-diagnosis">
+                            <h5><i class="bi bi-journal-text"></i> WHO IMCI Classification</h5>
+                            <h3 id="whoDiagnosis" class="text-center text-primary"></h3>
+                            <p id="whoDetails" class="text-muted text-center"></p>
+                            <hr>
+                            <p><strong>Criteria:</strong> <span id="whoCriteria"></span></p>
+                            <p><strong>Treatment:</strong> <span id="whoTreatment"></span></p>
+                            <p><strong>Referral:</strong> <span id="whoReferral"></span></p>
+                        </div>
+                    </div>
+                    
+                    <!-- AI-Assisted Diagnosis -->
+                    <div class="col-md-6 mb-3">
+                        <div class="ai-diagnosis">
+                            <h5><i class="bi bi-robot"></i> AI-Assisted Diagnosis</h5>
+                            <div id="aiDiagnosisContent">
+                                <h3 id="aiDiagnosis" class="text-center">Analyzing...</h3>
+                                <p id="aiDetails" class="text-center opacity-75">AI is processing clinical data...</p>
+                                <hr>
+                                <p><strong>Confidence:</strong> <span id="aiConfidence">--</span></p>
+                                <div id="aiDifferential"></div>
+                                <div id="aiRedFlags"></div>
+                                <p><strong>Recommendation:</strong> <span id="aiRecommendation">Please wait...</span></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Unified Treatment Plan -->
+                <div class="card mb-3 mt-3">
+                    <div class="card-header bg-info text-white">
+                        <h5>Treatment Plan Comparison</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <strong><i class="bi bi-journal-text"></i> WHO Recommended:</strong>
+                                <p id="whoTreatmentPlan" class="mb-0"></p>
+                            </div>
+                            <div class="col-md-6">
+                                <strong><i class="bi bi-robot"></i> AI Recommended:</strong>
+                                <p id="aiTreatmentPlan" class="mb-0"></p>
+                            </div>
+                        </div>
+                        <hr>
+                        <div id="tbRecommendations" style="display: none;">
+                            <div class="alert alert-warning mt-2">
+                                <strong><i class="bi bi-exclamation-triangle"></i> TB Evaluation Required:</strong>
+                                <p id="tbMessage" class="mb-0 mt-1"></p>
+                            </div>
+                        </div>
+                        <p id="dosage"></p>
+                        <p id="referral"></p>
+                    </div>
+                </div>
+
+                <!-- Follow-up -->
+                <div class="alert alert-warning">
+                    <i class="bi bi-clock"></i> <span id="followUp"></span>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="d-flex gap-2 mt-3">
+                    <button class="btn btn-primary flex-grow-1" onclick="proceedToModule()">
+                        <i class="bi bi-arrow-right"></i> Proceed to Management
+                    </button>
+                    <button class="btn btn-outline-secondary" onclick="resetForm()">
+                        New Assessment
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function resetForm() {
+    document.getElementById('resultsSection').style.display = 'none';
+    const inputs = document.querySelectorAll('input, select, textarea');
+    inputs.forEach(input => {
+        if (input.type === 'checkbox') input.checked = false;
+        else if (input.type !== 'button' && input.type !== 'submit') input.value = '';
+    });
+    document.getElementById('respRateDisplay').innerText = '16';
+    document.getElementById('respRate').value = '16';
+    document.getElementById('ageUnit').value = 'years';
+    document.getElementById('coughDuration').value = '<2';
+    document.getElementById('healthFacility').value = 'Arada Health Center';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function proceedToModule() {
+    alert('Proceed to clinical management');
+}
+
+function updateWHORespiratoryClassification(patientData, ageInMonths, respRate, spo2, chestIndrawing, stridor, cyanosis, hasDangerSigns, fastBreathing) {
+    let classification = '', details = '', criteria = '', treatment = '', referral = '';
+    
+    if (hasDangerSigns || cyanosis || spo2 < 90 || stridor) {
+        classification = 'VERY SEVERE DISEASE';
+        details = 'Immediate hospital referral required';
+        criteria = 'Danger signs present, SpO2 < 90%, or stridor';
+        treatment = 'First dose of parenteral antibiotics before referral';
+        referral = 'URGENT hospital admission required';
+    }
+    else if (chestIndrawing || (fastBreathing && ageInMonths < 12)) {
+        classification = 'SEVERE PNEUMONIA';
+        details = 'Requires hospital referral or intensive home care';
+        criteria = `Chest indrawing present or fast breathing with age < 12 months (RR: ${respRate}/min)`;
+        treatment = patientData.weight ? `Amoxicillin ${Math.round(patientData.weight * 40)}mg (40mg/kg) twice daily for 5 days` : 'Oral antibiotics according to guidelines';
+        referral = spo2 < 92 ? 'Refer for oxygen therapy' : 'Follow up in 3 days';
+    }
+    else if (fastBreathing) {
+        classification = 'PNEUMONIA';
+        details = 'Home care with antibiotics';
+        criteria = `Fast breathing (RR: ${respRate}/min, threshold: ${patientData.threshold}/min)`;
+        treatment = patientData.weight ? `Amoxicillin ${Math.round(patientData.weight * 40)}mg (40mg/kg) twice daily for 5 days` : 'Oral antibiotics according to guidelines';
+        referral = 'Follow up in 3 days';
+    }
+    else {
+        classification = 'NO PNEUMONIA (Cough or cold)';
+        details = 'Home care, no antibiotics needed';
+        criteria = 'No fast breathing, no chest indrawing, no danger signs';
+        treatment = 'Symptomatic treatment only';
+        referral = 'Return if symptoms persist >7 days or worsen';
+    }
+    
+    document.getElementById('whoDiagnosis').textContent = classification;
+    document.getElementById('whoDetails').textContent = details;
+    document.getElementById('whoCriteria').textContent = criteria;
+    document.getElementById('whoTreatment').textContent = treatment;
+    document.getElementById('whoReferral').textContent = referral;
+    document.getElementById('whoTreatmentPlan').textContent = treatment;
+    
+    return { classification, treatment, referral };
+}
+
+function assessRespiratory() {
+    console.log("Respiratory assessment started");
+    
+    // Collect all data
+    const patientData = {
+        patient_name: document.getElementById('patientName').value || 'Anonymous',
+        age: parseInt(document.getElementById('age').value) || 0,
+        ageUnit: document.getElementById('ageUnit').value,
+        sex: document.getElementById('sex').value,
+        weight: parseFloat(document.getElementById('weight').value) || 0,
+        temp: parseFloat(document.getElementById('temperature').value) || 37.0,
+        respRate: parseInt(document.getElementById('respRate').value) || 16,
+        spo2: parseInt(document.getElementById('spo2').value) || 97,
+        heartRate: parseInt(document.getElementById('heartRate').value) || 0,
+        onsetDate: document.getElementById('onsetDate').value || '',
+        duration: parseInt(document.getElementById('duration').value) || 0,
+        coughDuration: document.getElementById('coughDuration').value,
+        chestIndrawing: document.getElementById('signChestIndrawing').checked,
+        stridor: document.getElementById('signStridor').checked,
+        cyanosis: document.getElementById('signCyanosis').checked,
+        wheeze: document.getElementById('signWheeze').checked,
+        crackles: document.getElementById('signCrackles').checked,
+        nasalFlaring: document.getElementById('signNasalFlaring').checked,
+        grunting: document.getElementById('signGrunting').checked,
+        headNodding: document.getElementById('signHeadNodding').checked,
+        dangerUnableDrink: document.getElementById('dangerUnableDrink').checked,
+        dangerVomiting: document.getElementById('dangerVomiting').checked,
+        dangerConvulsions: document.getElementById('dangerConvulsions').checked,
+        dangerLethargic: document.getElementById('dangerLethargic').checked,
+        tbCough: document.getElementById('tbCough').checked,
+        tbNightSweats: document.getElementById('tbNightSweats').checked,
+        tbWeightLoss: document.getElementById('tbWeightLoss').checked,
+        tbFever: document.getElementById('tbFever').checked,
+        tbContact: document.getElementById('tbContact').checked,
+        tbHemoptysis: document.getElementById('tbHemoptysis').checked,
+        tbChestPain: document.getElementById('tbChestPain').checked,
+        tbFatigue: document.getElementById('tbFatigue').checked,
+        riskDiabetes: document.getElementById('riskDiabetes').checked,
+        riskImmuno: document.getElementById('riskImmuno').checked,
+        riskMalnutrition: document.getElementById('riskMalnutrition').checked,
+        riskSmoking: document.getElementById('riskSmoking').checked,
+        riskAlcohol: document.getElementById('riskAlcohol').checked,
+        riskCrowded: document.getElementById('riskCrowded').checked,
+        riskHIV: document.getElementById('riskHIV').checked,
+        clinicalNotes: document.getElementById('clinicalNotes').value || '',
+        physicianName: document.getElementById('physicianName').value || '',
+        patientPhone: document.getElementById('patientPhone').value || '',
+        healthFacility: document.getElementById('healthFacility').value
+    };
+    
+    // Calculate age in months
+    let ageInMonths = patientData.age;
+    if (patientData.ageUnit === 'years') ageInMonths = patientData.age * 12;
+    if (patientData.ageUnit === 'days') ageInMonths = patientData.age / 30;
+    
+    // Determine respiratory rate threshold
+    let threshold = 30;
+    if (ageInMonths < 2) threshold = 60;
+    else if (ageInMonths < 12) threshold = 50;
+    else if (ageInMonths < 60) threshold = 40;
+    patientData.threshold = threshold;
+    
+    const fastBreathing = patientData.respRate >= threshold;
+    const hasDangerSigns = patientData.dangerUnableDrink || patientData.dangerVomiting || patientData.dangerConvulsions || patientData.dangerLethargic;
+    
+    // TB Screening
+    let tbSuspect = false;
+    let tbReason = [];
+    const coughLong = patientData.coughDuration !== '<2';
+    
+    if (patientData.tbCough && coughLong && (patientData.tbNightSweats || patientData.tbWeightLoss || patientData.tbFever)) {
+        tbSuspect = true;
+        tbReason.push('Cough ≥2 weeks with constitutional symptoms');
+    }
+    if (patientData.riskHIV && (patientData.tbCough || patientData.tbFever || patientData.tbNightSweats || patientData.tbWeightLoss)) {
+        tbSuspect = true;
+        tbReason.push('HIV positive with TB symptoms');
+    }
+    if (patientData.tbContact) {
+        tbSuspect = true;
+        tbReason.push('Known TB contact');
+    }
+    if (patientData.tbHemoptysis) {
+        tbSuspect = true;
+        tbReason.push('Hemoptysis');
+    }
+    
+    // Update WHO Classification
+    const whoResult = updateWHORespiratoryClassification(patientData, ageInMonths, patientData.respRate, patientData.spo2, 
+        patientData.chestIndrawing, patientData.stridor, patientData.cyanosis, hasDangerSigns, fastBreathing);
+    
+    // Calculate triage score
+    let score = 0;
+    if (patientData.temp >= 39) score += 3;
+    else if (patientData.temp >= 38) score += 1;
+    if (patientData.respRate >= threshold + 15) score += 3;
+    else if (patientData.respRate >= threshold) score += 2;
+    if (patientData.spo2 < 90) score += 3;
+    else if (patientData.spo2 < 95) score += 1;
+    if (hasDangerSigns) score += 3;
+    if (patientData.chestIndrawing) score += 2;
+    if (patientData.stridor) score += 2;
+    if (patientData.cyanosis) score += 3;
+    
+    let triage = 'GREEN';
+    if (score >= 8 || patientData.cyanosis || patientData.spo2 < 90 || hasDangerSigns) triage = 'RED';
+    else if (score >= 4 || patientData.chestIndrawing || fastBreathing) triage = 'YELLOW';
+    
+    const triageDiv = document.getElementById('triageResult');
+    triageDiv.textContent = `TRIAGE: ${triage} (Level ${score}/10)`;
+    triageDiv.className = triage === 'RED' ? 'triage-red' : (triage === 'YELLOW' ? 'triage-yellow' : 'triage-green');
+    
+    // Display TB flag
+    const tbDiv = document.getElementById('tbRecommendations');
+    if (tbSuspect) {
+        tbDiv.style.display = 'block';
+        document.getElementById('tbMessage').textContent = 'TB suspect based on: ' + tbReason.join(', ') + '. Refer for GeneXpert testing.';
+    } else {
+        tbDiv.style.display = 'none';
+    }
+    
+    // Show loading state for AI
+    document.getElementById('aiDiagnosis').textContent = '🔄 Analyzing...';
+    document.getElementById('aiConfidence').textContent = '--';
+    document.getElementById('aiDetails').textContent = 'AI is processing clinical data...';
+    document.getElementById('aiRecommendation').textContent = 'Please wait...';
+    
+    // Prepare data for AI
+    const aiPatientData = {
+        age: patientData.age,
+        age_unit: patientData.ageUnit,
+        sex: patientData.sex,
+        weight: patientData.weight,
+        temp: patientData.temp,
+        resp_rate: patientData.respRate,
+        spo2: patientData.spo2,
+        heart_rate: patientData.heartRate,
+        cough_duration: patientData.coughDuration,
+        symptoms: [
+            patientData.tbCough ? 'Cough' : null,
+            patientData.wheeze ? 'Wheezing' : null,
+            patientData.crackles ? 'Crackles' : null,
+            patientData.chestIndrawing ? 'Chest indrawing' : null,
+            patientData.tbNightSweats ? 'Night sweats' : null,
+            patientData.tbWeightLoss ? 'Weight loss' : null,
+            patientData.tbFever ? 'Fever' : null,
+            patientData.tbHemoptysis ? 'Hemoptysis' : null,
+            patientData.tbChestPain ? 'Chest pain' : null,
+            patientData.tbFatigue ? 'Fatigue' : null
+        ].filter(Boolean),
+        risk_factors: [
+            patientData.riskDiabetes ? 'Diabetes' : null,
+            patientData.riskImmuno ? 'Immunosuppression' : null,
+            patientData.riskMalnutrition ? 'Malnutrition' : null,
+            patientData.riskSmoking ? 'Smoking' : null,
+            patientData.riskAlcohol ? 'Alcohol use' : null,
+            patientData.riskCrowded ? 'Crowded living' : null,
+            patientData.riskHIV ? 'HIV positive' : null
+        ].filter(Boolean),
+        tb_contact: patientData.tbContact,
+        danger_signs: hasDangerSigns,
+        clinical_notes: patientData.clinicalNotes
+    };
+    
+    // Call AI diagnosis endpoint
+    fetch('/api/ai-respiratory-diagnosis', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        credentials: 'same-origin',
+        body: JSON.stringify(aiPatientData)
+    })
+    .then(response => response.json())
+    .then(aiResult => {
+        console.log("AI Diagnosis result:", aiResult);
+        
+        document.getElementById('aiDiagnosis').textContent = aiResult.primary_diagnosis || whoResult.classification;
+        document.getElementById('aiConfidence').textContent = aiResult.probability || 'Based on WHO criteria';
+        
+        // Format treatment properly
+        if (aiResult.empiric_treatment) {
+            if (typeof aiResult.empiric_treatment === 'object') {
+                const tx = aiResult.empiric_treatment;
+                const treatmentHtml = `${tx.drug_name} ${tx.dosage} - ${tx.frequency} for ${tx.duration}`;
+                document.getElementById('aiRecommendation').textContent = treatmentHtml;
+                document.getElementById('aiTreatmentPlan').textContent = treatmentHtml;
+            } else {
+                document.getElementById('aiRecommendation').textContent = aiResult.empiric_treatment;
+                document.getElementById('aiTreatmentPlan').textContent = aiResult.empiric_treatment;
+            }
+        } else {
+            document.getElementById('aiRecommendation').textContent = whoResult.treatment;
+            document.getElementById('aiTreatmentPlan').textContent = whoResult.treatment;
+        }
+        
+        let detailsHtml = aiResult.clinical_reasoning || '';
+        
+        if (aiResult.differential_diagnosis && aiResult.differential_diagnosis.length > 0) {
+            let diffHtml = '<div class="mt-3"><strong>📊 Differential Diagnosis:</strong><br>';
+            aiResult.differential_diagnosis.forEach(ddx => {
+                diffHtml += `<div class="mt-1"><span class="badge bg-secondary">${ddx.probability}</span> <strong>${ddx.condition}</strong>: ${ddx.rationale}</div>`;
+            });
+            diffHtml += '</div>';
+            document.getElementById('aiDifferential').innerHTML = diffHtml;
+        }
+        
+        if (aiResult.red_flags && aiResult.red_flags.length > 0) {
+            let flagsHtml = '<div class="mt-3 text-danger"><strong>⚠️ Red Flags:</strong><br>';
+            aiResult.red_flags.forEach(flag => {
+                flagsHtml += `• ${flag}<br>`;
+            });
+            flagsHtml += '</div>';
+            document.getElementById('aiRedFlags').innerHTML = flagsHtml;
+        }
+        
+        document.getElementById('aiDetails').innerHTML = detailsHtml;
+    })
+    .catch(error => {
+        console.error('Error calling AI diagnosis:', error);
+        // Fallback to WHO classification
+        document.getElementById('aiDiagnosis').textContent = whoResult.classification;
+        document.getElementById('aiConfidence').textContent = 'Based on WHO IMCI criteria';
+        document.getElementById('aiRecommendation').textContent = whoResult.treatment;
+        document.getElementById('aiTreatmentPlan').textContent = whoResult.treatment;
+        document.getElementById('aiDetails').innerHTML = `<div class="card bg-dark bg-opacity-25 p-2">${whoResult.classification}: ${whoResult.details}</div>`;
+    });
+    
+    // Save to database
+    const saveData = {
+        patient_name: patientData.patient_name,
+        age: patientData.age,
+        age_unit: patientData.ageUnit,
+        resp_rate: patientData.respRate,
+        spo2: patientData.spo2,
+        temp: patientData.temp,
+        chest_indrawing: patientData.chestIndrawing,
+        stridor: patientData.stridor,
+        cyanosis: patientData.cyanosis,
+        classification: whoResult.classification,
+        tb_suspect: tbSuspect,
+        triage: triage,
+        triage_score: score,
+        physician_name: patientData.physicianName,
+        patient_phone: patientData.patientPhone,
+        clinical_notes: patientData.clinicalNotes
+    };
+    
+    fetch('/api/save-respiratory', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        credentials: 'same-origin',
+        body: JSON.stringify(saveData)
+    }).catch(error => console.error('Error saving:', error));
+    
+    document.getElementById('resultsSection').style.display = 'block';
+    window.scrollTo({ top: document.getElementById('resultsSection').offsetTop - 100, behavior: 'smooth' });
+}
+</script>
+{% endblock %}
+EOF
+
+echo "✅ Complete Respiratory module created!"

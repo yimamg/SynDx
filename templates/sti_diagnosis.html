@@ -1,0 +1,716 @@
+cd /home/yimam/SynDx/templates
+
+cat > sti_diagnosis.html << 'EOF'
+{% extends "base.html" %}
+{% block title %}STI Diagnosis{% endblock %}
+{% block content %}
+<style>
+.method-card {
+    border: 2px solid #dee2e6;
+    border-radius: 10px;
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-align: center;
+    margin-bottom: 20px;
+}
+.method-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+.method-card.selected {
+    border-color: #0d6efd;
+    background-color: #e7f1ff;
+}
+.method-icon {
+    font-size: 2.5rem;
+    margin-bottom: 10px;
+}
+.who-badge {
+    background: linear-gradient(135deg, #28a745, #20c997);
+    color: white;
+    padding: 5px 10px;
+    border-radius: 5px;
+    font-size: 0.8rem;
+}
+.ai-badge {
+    background: linear-gradient(135deg, #17a2b8, #6610f2);
+    color: white;
+    padding: 5px 10px;
+    border-radius: 5px;
+    font-size: 0.8rem;
+}
+.result-card {
+    border-left: 4px solid;
+    margin-bottom: 15px;
+    padding: 15px;
+    background: #f8f9fa;
+    border-radius: 5px;
+}
+.result-card.who {
+    border-left-color: #28a745;
+}
+.result-card.ai {
+    border-left-color: #17a2b8;
+}
+.triage-red {
+    background-color: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+    padding: 15px;
+    border-radius: 5px;
+    font-weight: bold;
+}
+.triage-yellow {
+    background-color: #fff3cd;
+    color: #856404;
+    border: 1px solid #ffeeba;
+    padding: 15px;
+    border-radius: 5px;
+    font-weight: bold;
+}
+.triage-green {
+    background-color: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+    padding: 15px;
+    border-radius: 5px;
+    font-weight: bold;
+}
+.who-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 15px 0;
+}
+.who-table th {
+    background-color: #28a745;
+    color: white;
+    padding: 10px;
+    text-align: left;
+}
+.who-table td {
+    padding: 10px;
+    border-bottom: 1px solid #dee2e6;
+}
+.partner-notification {
+    background-color: #fff3cd;
+    border-left: 4px solid #ffc107;
+    padding: 15px;
+    margin: 15px 0;
+    border-radius: 5px;
+}
+</style>
+
+<div class="row mb-4">
+    <div class="col">
+        <h2><i class="bi bi-droplet"></i> STI Diagnosis</h2>
+        <p class="text-muted">WHO 2016 Syndromic Management Guidelines</p>
+    </div>
+</div>
+
+<!-- WHO Reference Table -->
+<div class="alert alert-info">
+    <i class="bi bi-journal-text"></i>
+    <strong>WHO 2016 Guidelines:</strong> Syndromic management for resource-limited settings
+</div>
+
+<!-- Method Selection -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="method-card selected" id="whoCard" onclick="selectMethod('who')">
+            <div class="method-icon text-success">
+                <i class="bi bi-journal-text"></i>
+            </div>
+            <h4>WHO Syndromic Management</h4>
+            <span class="who-badge">WHO 2016 Guidelines</span>
+            <p class="mt-2 text-muted">Evidence-based syndromic approach following WHO recommendations</p>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="method-card" id="aiCard" onclick="selectMethod('ai')">
+            <div class="method-icon text-info">
+                <i class="bi bi-robot"></i>
+            </div>
+            <h4>AI-Powered Diagnosis</h4>
+            <span class="ai-badge">GPT-3.5</span>
+            <p class="mt-2 text-muted">AI-assisted differential diagnosis with confidence scoring</p>
+        </div>
+    </div>
+</div>
+
+<!-- WHO Quick Reference Table -->
+<div class="card mb-4">
+    <div class="card-header bg-success text-white">
+        <h5 class="mb-0">WHO 2016 Syndromic Management Quick Reference</h5>
+    </div>
+    <div class="card-body">
+        <table class="who-table">
+            <thead>
+                <tr>
+                    <th>Syndrome</th>
+                    <th>Common Pathogens</th>
+                    <th>Recommended Treatment</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Urethral Discharge</strong></td>
+                    <td>N. gonorrhoeae, C. trachomatis</td>
+                    <td>Ceftriaxone 500mg IM + Doxycycline 100mg bid x7d</td>
+                </tr>
+                <tr>
+                    <td><strong>Vaginal Discharge (High Risk)</strong></td>
+                    <td>N. gonorrhoeae, C. trachomatis, T. vaginalis, BV</td>
+                    <td>Ceftriaxone 500mg IM + Doxycycline 100mg bid x7d + Metronidazole 500mg bid x7d</td>
+                </tr>
+                <tr>
+                    <td><strong>Vaginal Discharge (Low Risk)</strong></td>
+                    <td>T. vaginalis, BV, C. albicans</td>
+                    <td>Metronidazole 500mg bid x7d + Fluconazole 150mg single dose</td>
+                </tr>
+                <tr>
+                    <td><strong>Pelvic Inflammatory Disease</strong></td>
+                    <td>N. gonorrhoeae, C. trachomatis, anaerobes</td>
+                    <td>Ceftriaxone 500mg IM + Doxycycline 100mg bid x14d + Metronidazole 500mg bid x14d</td>
+                </tr>
+                <tr>
+                    <td><strong>Genital Ulcer (Syphilis)</strong></td>
+                    <td>T. pallidum</td>
+                    <td>Benzathine Penicillin G 2.4MU IM single dose</td>
+                </tr>
+                <tr>
+                    <td><strong>Genital Ulcer (HSV)</strong></td>
+                    <td>Herpes simplex virus</td>
+                    <td>Acyclovir 400mg tid x7-10d</td>
+                </tr>
+                <tr>
+                    <td><strong>Genital Ulcer (Chancroid)</strong></td>
+                    <td>H. ducreyi</td>
+                    <td>Azithromycin 1g PO single dose or Ceftriaxone 250mg IM</td>
+                </tr>
+                <tr>
+                    <td><strong>Inguinal Bubo</strong></td>
+                    <td>C. trachomatis (LGV), H. ducreyi</td>
+                    <td>Doxycycline 100mg bid x21d</td>
+                </tr>
+                <tr>
+                    <td><strong>Epididymo-orchitis</strong></td>
+                    <td>N. gonorrhoeae, C. trachomatis, enteric bacteria</td>
+                    <td>Ceftriaxone 500mg IM + Doxycycline 100mg bid x14d</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Diagnosis Form -->
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4>Patient Information</h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label">Patient Name</label>
+                            <input type="text" id="patientName" class="form-control" value="Test Patient">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="mb-3">
+                            <label class="form-label">Age</label>
+                            <input type="number" id="age" class="form-control" value="28">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="mb-3">
+                            <label class="form-label">Sex</label>
+                            <select id="sex" class="form-control">
+                                <option value="male">Male</option>
+                                <option value="female">Female</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <label class="form-label">Temperature (°C)</label>
+                            <input type="text" id="temperature" class="form-control" value="37.0">
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <label class="form-label">Pregnant?</label>
+                            <select id="pregnant" class="form-control">
+                                <option value="no">No</option>
+                                <option value="yes">Yes</option>
+                                <option value="unknown">Unknown</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <label class="form-label">HIV Status</label>
+                            <select id="hiv" class="form-control">
+                                <option value="unknown">Unknown</option>
+                                <option value="negative">Negative</option>
+                                <option value="positive">Positive</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <h5 class="mt-4">STI Symptoms</h5>
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="symUrethral">
+                            <label class="form-check-label">Urethral discharge</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="symVaginal">
+                            <label class="form-check-label">Vaginal discharge</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="symDysuria">
+                            <label class="form-check-label">Dysuria (painful urination)</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="symUlcer">
+                            <label class="form-check-label">Genital ulcer(s)</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="symPain">
+                            <label class="form-check-label">Lower abdominal pain</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="symDyspareunia">
+                            <label class="form-check-label">Dyspareunia (painful sex)</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="symTesticular">
+                            <label class="form-check-label">Testicular/scrotal pain</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="symInguinal">
+                            <label class="form-check-label">Inguinal swelling</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="symItching">
+                            <label class="form-check-label">Itching/burning</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <h5 class="mt-4">Risk Factors</h5>
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="riskMultiple">
+                            <label class="form-check-label">Multiple partners</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="riskNew">
+                            <label class="form-check-label">New partner in last 3 months</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="riskUnprotected">
+                            <label class="form-check-label">Unprotected sex</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="riskPartnerSTI">
+                            <label class="form-check-label">Partner with STI</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="riskAge">
+                            <label class="form-check-label">Age &lt; 25</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="riskSexWorker">
+                            <label class="form-check-label">Sex worker</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="riskMSM">
+                            <label class="form-check-label">MSM</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <h5 class="mt-4">Clinical Notes</h5>
+                <div class="mb-3">
+                    <textarea id="notes" class="form-control" rows="2" placeholder="Discharge characteristics, ulcer description, etc."></textarea>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label">Phone (for SMS)</label>
+                            <input type="text" id="phone" class="form-control" placeholder="+251...">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label">SMS Language</label>
+                            <select id="language" class="form-control">
+                                <option value="english">English</option>
+                                <option value="amharic">አማርኛ</option>
+                                <option value="oromifa">Afaan Oromoo</option>
+                                <option value="somali">Soomaali</option>
+                                <option value="tigrinya">ትግርኛ</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <button class="btn btn-primary btn-lg w-100 mt-3" onclick="runSTIDiagnosis()">
+                    <i class="bi bi-droplet"></i> Run STI Diagnosis
+                </button>
+            </div>
+        </div>
+        
+        <!-- Results Section -->
+        <div id="resultsSection" class="mt-4" style="display: none;">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h4>Diagnosis Results</h4>
+                </div>
+                <div class="card-body">
+                    <!-- Method Badge -->
+                    <div class="text-end mb-3">
+                        <span id="methodBadge" class="badge bg-primary">WHO 2016 Guidelines</span>
+                    </div>
+                    
+                    <!-- Triage -->
+                    <div id="triageResult" class="triage-green"></div>
+                    
+                    <!-- WHO Result -->
+                    <div class="result-card who mt-3">
+                        <h5><i class="bi bi-journal-text text-success"></i> WHO Syndromic Diagnosis</h5>
+                        <p><strong>Syndrome:</strong> <span id="whoSyndrome"></span></p>
+                        <p><strong>Pathogens:</strong> <span id="whoPathogens"></span></p>
+                        <p><strong>Treatment:</strong> <span id="whoTreatment"></span></p>
+                        <p><strong>Laboratory:</strong> <span id="whoLabs"></span></p>
+                        <p><strong>Follow-up:</strong> <span id="whoFollowUp"></span></p>
+                    </div>
+                    
+                    <!-- AI Result -->
+                    <div id="aiResult" class="result-card ai" style="display: none;">
+                        <h5><i class="bi bi-robot text-info"></i> AI Diagnosis</h5>
+                        <p><strong>Primary Diagnosis:</strong> <span id="aiDiagnosis"></span></p>
+                        <p><strong>Confidence:</strong> <span id="aiConfidence"></span></p>
+                        <p><strong>Differential:</strong> <span id="aiDifferential"></span></p>
+                        <p><strong>AI Notes:</strong> <span id="aiNotes"></span></p>
+                    </div>
+                    
+                    <!-- Partner Notification -->
+                    <div class="partner-notification">
+                        <h6><i class="bi bi-people"></i> Partner Management</h6>
+                        <p id="partnerMessage">All sexual partners within last 60 days should be notified and treated</p>
+                    </div>
+                    
+                    <!-- SMS Preview -->
+                    <div class="alert alert-info mt-3">
+                        <strong><i class="bi bi-envelope"></i> Patient SMS:</strong>
+                        <p class="mt-2 mb-0" id="smsMessage"></p>
+                    </div>
+                    
+                    <!-- Patient ID -->
+                    <div class="text-muted small text-end mt-2">
+                        Patient ID: <span id="patientId"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let selectedMethod = 'who';
+
+function selectMethod(method) {
+    selectedMethod = method;
+    if (method === 'who') {
+        document.getElementById('whoCard').classList.add('selected');
+        document.getElementById('aiCard').classList.remove('selected');
+    } else {
+        document.getElementById('aiCard').classList.add('selected');
+        document.getElementById('whoCard').classList.remove('selected');
+    }
+}
+
+function runSTIDiagnosis() {
+    // Get values
+    const patientName = document.getElementById('patientName').value;
+    const sex = document.getElementById('sex').value;
+    const pregnant = document.getElementById('pregnant').value;
+    const hiv = document.getElementById('hiv').value;
+    const temp = parseFloat(document.getElementById('temperature').value) || 37.0;
+    const age = parseInt(document.getElementById('age').value) || 28;
+    
+    console.log("STI Diagnosis started for:", patientName);
+    
+    // Get symptoms
+    const symptoms = [];
+    if (document.getElementById('symUrethral').checked) symptoms.push('urethral');
+    if (document.getElementById('symVaginal').checked) symptoms.push('vaginal');
+    if (document.getElementById('symDysuria').checked) symptoms.push('dysuria');
+    if (document.getElementById('symUlcer').checked) symptoms.push('ulcer');
+    if (document.getElementById('symPain').checked) symptoms.push('pain');
+    if (document.getElementById('symDyspareunia').checked) symptoms.push('dyspareunia');
+    if (document.getElementById('symTesticular').checked) symptoms.push('testicular');
+    if (document.getElementById('symInguinal').checked) symptoms.push('inguinal');
+    if (document.getElementById('symItching').checked) symptoms.push('itching');
+    
+    // Get risk factors
+    const risks = [];
+    if (document.getElementById('riskMultiple').checked) risks.push('multiple partners');
+    if (document.getElementById('riskNew').checked) risks.push('new partner');
+    if (document.getElementById('riskUnprotected').checked) risks.push('unprotected sex');
+    if (document.getElementById('riskPartnerSTI').checked) risks.push('partner with STI');
+    if (document.getElementById('riskAge').checked) risks.push('age <25');
+    if (document.getElementById('riskSexWorker').checked) risks.push('sex worker');
+    if (document.getElementById('riskMSM').checked) risks.push('msm');
+    
+    // Calculate triage score
+    let score = 0;
+    if (temp >= 39) score += 3;
+    else if (temp >= 38) score += 1;
+    if (pregnant === 'yes') score += 2;
+    if (hiv === 'positive') score += 1;
+    if (age < 20) score += 1;
+    
+    // Severe symptoms
+    if (symptoms.includes('pain') || symptoms.includes('testicular')) score += 2;
+    
+    let triage = 'GREEN';
+    if (score >= 7) triage = 'RED';
+    else if (score >= 4) triage = 'YELLOW';
+    
+    // WHO DIAGNOSIS LOGIC
+    let whoSyndrome = '';
+    let whoPathogens = '';
+    let whoTreatment = '';
+    let whoLabs = '';
+    let whoFollowUp = '';
+    
+    // Male urethral discharge
+    if (sex === 'male' && symptoms.includes('urethral')) {
+        whoSyndrome = 'Urethral Discharge Syndrome';
+        whoPathogens = 'Neisseria gonorrhoeae, Chlamydia trachomatis';
+        whoTreatment = 'Ceftriaxone 500mg IM single dose + Doxycycline 100mg PO bid for 7 days';
+        whoLabs = 'Gram stain, NAAT for GC/CT, HIV/syphilis testing';
+        whoFollowUp = 'Reassess in 7 days. Test of cure if symptoms persist.';
+    }
+    // Male dysuria without discharge
+    else if (sex === 'male' && symptoms.includes('dysuria') && !symptoms.includes('urethral')) {
+        whoSyndrome = 'Dysuria Syndrome';
+        whoPathogens = 'Consider UTI, urethritis';
+        whoTreatment = 'If STI suspected: Ceftriaxone 500mg IM + Doxycycline 100mg bid x7d. If UTI suspected: treat per local guidelines.';
+        whoLabs = 'Urinalysis, NAAT for GC/CT';
+        whoFollowUp = 'Return if symptoms persist after 3 days.';
+    }
+    // Male testicular pain
+    else if (sex === 'male' && symptoms.includes('testicular')) {
+        whoSyndrome = 'Epididymo-orchitis';
+        whoPathogens = 'N. gonorrhoeae, C. trachomatis, enteric bacteria';
+        whoTreatment = 'Ceftriaxone 500mg IM single dose + Doxycycline 100mg PO bid for 14 days';
+        whoLabs = 'Urinalysis, NAAT for GC/CT, ultrasound if torsion suspected';
+        whoFollowUp = 'Reassess in 3 days. If no improvement, consider referral.';
+    }
+    // Female with lower abdominal pain
+    else if (sex === 'female' && symptoms.includes('pain')) {
+        whoSyndrome = 'Pelvic Inflammatory Disease (PID)';
+        whoPathogens = 'N. gonorrhoeae, C. trachomatis, anaerobes';
+        whoTreatment = 'Ceftriaxone 500mg IM single dose + Doxycycline 100mg PO bid for 14 days + Metronidazole 500mg PO bid for 14 days';
+        whoLabs = 'Pregnancy test, NAAT for GC/CT, HIV/syphilis, consider ultrasound';
+        whoFollowUp = 'Reassess in 72 hours. If no improvement, hospitalize.';
+    }
+    // Female with vaginal discharge
+    else if (sex === 'female' && symptoms.includes('vaginal')) {
+        // High risk vs low risk assessment
+        const highRisk = risks.length > 1 || age < 25 || pregnant === 'yes';
+        
+        if (highRisk) {
+            whoSyndrome = 'Vaginal Discharge Syndrome (High Risk)';
+            whoPathogens = 'N. gonorrhoeae, C. trachomatis, T. vaginalis, BV';
+            whoTreatment = 'Ceftriaxone 500mg IM single dose + Doxycycline 100mg PO bid for 7 days + Metronidazole 500mg PO bid for 7 days';
+        } else {
+            whoSyndrome = 'Vaginal Discharge Syndrome (Low Risk)';
+            whoPathogens = 'T. vaginalis, BV, C. albicans';
+            whoTreatment = 'Metronidazole 500mg PO bid for 7 days + Fluconazole 150mg PO single dose';
+        }
+        whoLabs = 'Wet mount, Whiff test, pH, NAAT for GC/CT/TV';
+        whoFollowUp = 'Return if symptoms persist after 7 days.';
+    }
+    // Genital ulcer
+    else if (symptoms.includes('ulcer')) {
+        // Check for multiple ulcers (likely HSV)
+        if (document.getElementById('notes').value.toLowerCase().includes('multiple') || 
+            document.getElementById('notes').value.toLowerCase().includes('painful')) {
+            whoSyndrome = 'Genital Ulcer Disease (HSV)';
+            whoPathogens = 'Herpes simplex virus';
+            whoTreatment = 'Acyclovir 400mg PO tid for 7-10 days';
+            whoLabs = 'HSV PCR if available, HIV testing';
+            whoFollowUp = 'Return if frequent recurrences. Consider suppressive therapy.';
+        } else {
+            whoSyndrome = 'Genital Ulcer Disease (Syphilis)';
+            whoPathogens = 'Treponema pallidum';
+            whoTreatment = 'Benzathine Penicillin G 2.4 million IU IM single dose';
+            whoLabs = 'RPR/VDRL, darkfield microscopy, HIV testing';
+            whoFollowUp = 'RPR titers at 1, 3, 6, 12 months.';
+        }
+    }
+    // Inguinal swelling
+    else if (symptoms.includes('inguinal')) {
+        whoSyndrome = 'Inguinal Bubo Syndrome';
+        whoPathogens = 'C. trachomatis (LGV), H. ducreyi';
+        whoTreatment = 'Doxycycline 100mg PO bid for 21 days';
+        whoLabs = 'Ultrasound if abscess, LGV testing if available, HIV/syphilis';
+        whoFollowUp = 'Weekly until resolved. Aspirate fluctuant nodes.';
+    }
+    // No specific syndrome
+    else {
+        whoSyndrome = 'No clear WHO-defined syndrome';
+        whoPathogens = 'Consider alternative causes';
+        whoTreatment = 'Symptomatic care; reassess in 3-5 days';
+        whoLabs = 'Screen HIV/syphilis, NAAT if available';
+        whoFollowUp = 'Return if symptoms develop or persist.';
+    }
+    
+    // AI DIAGNOSIS (mock)
+    let aiDiagnosis = '';
+    let aiConfidence = '';
+    let aiDifferential = '';
+    let aiNotes = '';
+    
+    if (selectedMethod === 'ai') {
+        if (sex === 'male' && symptoms.includes('urethral')) {
+            aiDiagnosis = 'Gonococcal urethritis (high probability)';
+            aiConfidence = '85%';
+            aiDifferential = 'Chlamydia trachomatis, Non-gonococcal urethritis, Mycoplasma genitalium';
+            aiNotes = 'Gram stain showing Gram-negative diplococci would confirm. Consider NAAT testing.';
+        } else if (sex === 'female' && symptoms.includes('vaginal')) {
+            aiDiagnosis = 'Mixed vaginitis - consider multiple pathogens';
+            aiConfidence = '78%';
+            aiDifferential = 'Bacterial vaginosis (40%), Trichomoniasis (30%), Candidiasis (20%), GC/CT (10%)';
+            aiNotes = 'pH >4.5 suggests BV or trichomoniasis. Wet mount microscopy recommended.';
+        } else if (symptoms.includes('ulcer')) {
+            aiDiagnosis = 'Genital ulcer - likely HSV or early syphilis';
+            aiConfidence = '72%';
+            aiDifferential = 'HSV (if painful/multiple), Primary syphilis (if painless/single), Chancroid (if painful/purulent)';
+            aiNotes = 'Darkfield microscopy and serology recommended for differentiation.';
+        } else {
+            aiDiagnosis = 'STI syndrome - nonspecific presentation';
+            aiConfidence = '65%';
+            aiDifferential = 'UTI, STI, non-infectious causes';
+            aiNotes = 'Comprehensive STI screening recommended. Consider non-STI etiologies.';
+        }
+    }
+    
+    // Generate SMS
+    const phone = document.getElementById('phone').value;
+    const language = document.getElementById('language').value;
+    
+    let sms = `STI Dx: ${whoSyndrome}. Tx: ${whoTreatment}. Complete all meds. Partner must be treated. Return if no improvement.`;
+    if (language !== 'english') {
+        sms = `[${language}] ${sms}`;
+    }
+    if (phone) {
+        sms = `To ${phone}: ${sms}`;
+    }
+    
+    // ========== SAVE TO DATABASE ==========
+    const saveData = {
+        patient_name: patientName,
+        age: age,
+        sex: sex,
+        pregnant: pregnant,
+        hiv: hiv,
+        symptoms: symptoms,
+        risk_factors: risks,
+        syndrome: whoSyndrome,
+        pathogens: whoPathogens,
+        treatment: whoTreatment,
+        labs: whoLabs,
+        follow_up: whoFollowUp,
+        partner_message: document.getElementById('partnerMessage').textContent,
+        triage: triage,
+        triage_score: score
+    };
+    
+    console.log('Saving STI data:', saveData);
+    
+    fetch('/api/save-sti', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        credentials: 'same-origin',
+        body: JSON.stringify(saveData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            console.log('✅ STI assessment saved with ID:', data.case_id);
+            document.getElementById('patientId').textContent = data.patient_id;
+        } else {
+            console.error('❌ Error saving:', data.error);
+        }
+    })
+    .catch(error => console.error('❌ Error saving STI assessment:', error));
+    
+    // Display results
+    document.getElementById('methodBadge').textContent = selectedMethod === 'ai' ? 'AI-Powered Diagnosis' : 'WHO 2016 Guidelines';
+    document.getElementById('methodBadge').className = selectedMethod === 'ai' ? 'badge bg-info' : 'badge bg-primary';
+    
+    const triageDiv = document.getElementById('triageResult');
+    triageDiv.textContent = `TRIAGE: ${triage} (Level ${score}/10)`;
+    triageDiv.className = triage === 'RED' ? 'triage-red' : (triage === 'YELLOW' ? 'triage-yellow' : 'triage-green');
+    
+    document.getElementById('whoSyndrome').textContent = whoSyndrome;
+    document.getElementById('whoPathogens').textContent = whoPathogens;
+    document.getElementById('whoTreatment').textContent = whoTreatment;
+    document.getElementById('whoLabs').textContent = whoLabs;
+    document.getElementById('whoFollowUp').textContent = whoFollowUp;
+    
+    if (selectedMethod === 'ai') {
+        document.getElementById('aiResult').style.display = 'block';
+        document.getElementById('aiDiagnosis').textContent = aiDiagnosis;
+        document.getElementById('aiConfidence').textContent = aiConfidence;
+        document.getElementById('aiDifferential').textContent = aiDifferential;
+        document.getElementById('aiNotes').textContent = aiNotes;
+    } else {
+        document.getElementById('aiResult').style.display = 'none';
+    }
+    
+    document.getElementById('partnerMessage').textContent = 
+        'All sexual partners within the last 60 days should be notified and treated. ' +
+        'Expedited partner therapy recommended where legal.';
+    
+    document.getElementById('smsMessage').textContent = sms;
+    
+    document.getElementById('resultsSection').style.display = 'block';
+    
+    console.log(`STI assessment - Syndrome: ${whoSyndrome}, Triage: ${triage}`);
+}
+</script>
+{% endblock %}
+EOF

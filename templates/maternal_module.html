@@ -1,0 +1,860 @@
+{% extends "base.html" %}
+{% block title %}Maternal Health Module{% endblock %}
+{% block content %}
+<style>
+.clinical-card {
+    background: white;
+    border-radius: 15px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    border-left: 4px solid #e83e8c;
+}
+.danger-sign-red {
+    background-color: #f8d7da;
+    border-left: 4px solid #dc3545;
+    padding: 15px;
+    margin-bottom: 15px;
+    border-radius: 5px;
+}
+.danger-sign-yellow {
+    background-color: #fff3cd;
+    border-left: 4px solid #ffc107;
+    padding: 15px;
+    margin-bottom: 15px;
+    border-radius: 5px;
+}
+.warning-sign-yellow {
+    background-color: #fff3cd;
+    border-left: 4px solid #ffc107;
+    padding: 15px;
+    margin-bottom: 15px;
+    border-radius: 5px;
+}
+.bp-readings {
+    font-size: 2rem;
+    font-weight: bold;
+    text-align: center;
+    padding: 20px;
+    background-color: #f8f9fa;
+    border-radius: 10px;
+}
+.triage-red {
+    background-color: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+    padding: 15px;
+    border-radius: 5px;
+    font-weight: bold;
+}
+.triage-yellow {
+    background-color: #fff3cd;
+    color: #856404;
+    border: 1px solid #ffeeba;
+    padding: 15px;
+    border-radius: 5px;
+    font-weight: bold;
+}
+.triage-green {
+    background-color: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+    padding: 15px;
+    border-radius: 5px;
+    font-weight: bold;
+}
+.who-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 15px 0;
+}
+.who-table th {
+    background-color: #e83e8c;
+    color: white;
+    padding: 10px;
+    text-align: left;
+}
+.who-table td {
+    padding: 10px;
+    border-bottom: 1px solid #dee2e6;
+}
+.anc-schedule {
+    background-color: #e8f4fd;
+    border-radius: 10px;
+    padding: 15px;
+    margin: 15px 0;
+}
+.who-diagnosis {
+    border-left: 4px solid #0d6efd;
+    background-color: #e7f3ff;
+    padding: 20px;
+    border-radius: 10px;
+    height: 100%;
+}
+.ai-diagnosis {
+    border-left: 4px solid #9b59b6;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 20px;
+    border-radius: 10px;
+    height: 100%;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+.ai-diagnosis hr {
+    border-color: rgba(255,255,255,0.3);
+}
+</style>
+
+<div class="row mb-4">
+    <div class="col">
+        <h2><i class="bi bi-heart text-danger"></i> Maternal Health Module</h2>
+        <p class="text-muted">Arada Health Center - WHO ANC Guidelines with AI-Powered Diagnosis</p>
+    </div>
+</div>
+
+<!-- WHO Guidelines Reference -->
+<div class="alert alert-info">
+    <i class="bi bi-journal-text"></i>
+    <strong>WHO ANC Guidelines:</strong> Focused antenatal care (4 visits) with danger sign identification at every contact.
+</div>
+
+<div class="row">
+    <div class="col-md-10 mx-auto">
+        <div class="clinical-card">
+            <h4><i class="bi bi-person-heart"></i> Maternal Assessment</h4>
+            
+            <!-- Facility and Physician Info -->
+            <div class="row mt-3">
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">Health Facility</label>
+                        <input type="text" id="healthFacility" class="form-control" value="Arada Health Center" readonly>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">Physician Name</label>
+                        <input type="text" id="physicianName" class="form-control" placeholder="Your name">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">Patient Phone</label>
+                        <input type="tel" id="patientPhone" class="form-control" placeholder="Contact number">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row mt-3">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label class="form-label">Patient Name</label>
+                        <input type="text" id="patientName" class="form-control" placeholder="Enter patient name">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="mb-3">
+                        <label class="form-label">Age</label>
+                        <input type="number" id="age" class="form-control" min="10" max="60">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="mb-3">
+                        <label class="form-label">Gravida</label>
+                        <input type="number" id="gravida" class="form-control" min="1">
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">Parity</label>
+                        <input type="number" id="parity" class="form-control" min="0">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">Gestational Age (weeks)</label>
+                        <input type="number" id="gestationalAge" class="form-control" min="4" max="42">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">Number of ANC visits</label>
+                        <input type="number" id="ancVisits" class="form-control" min="0">
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">Previous C-section?</label>
+                        <select id="previousCSection" class="form-control">
+                            <option value="no">No</option>
+                            <option value="yes">Yes</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">Multiple pregnancy?</label>
+                        <select id="multiplePregnancy" class="form-control">
+                            <option value="no">No</option>
+                            <option value="yes">Yes</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">HIV Status</label>
+                        <select id="hiv" class="form-control">
+                            <option value="negative">Negative</option>
+                            <option value="positive">Positive</option>
+                            <option value="unknown">Unknown</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <h5 class="mt-4">Vital Signs</h5>
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">Blood Pressure</label>
+                        <input type="text" id="bp" class="form-control" placeholder="120/80">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">Temperature (°C)</label>
+                        <input type="number" id="temperature" class="form-control" step="0.1">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">Heart Rate (bpm)</label>
+                        <input type="number" id="heartRate" class="form-control" min="40" max="200">
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">Hemoglobin (g/dL)</label>
+                        <input type="number" id="hb" class="form-control" step="0.1" min="4" max="20">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">Weight (kg)</label>
+                        <input type="number" id="weight" class="form-control" step="0.1">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">Urine protein</label>
+                        <select id="urineProtein" class="form-control">
+                            <option value="negative">Negative</option>
+                            <option value="trace">Trace</option>
+                            <option value="1+">1+</option>
+                            <option value="2+">2+</option>
+                            <option value="3+">3+</option>
+                            <option value="4+">4+</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <h5 class="mt-4">RED DANGER SIGNS (Immediate Referral)</h5>
+            <div class="danger-sign-red">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="dangerVaginalBleeding">
+                            <label class="form-check-label">Vaginal bleeding</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="dangerConvulsions">
+                            <label class="form-check-label">Convulsions</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="dangerUnconscious">
+                            <label class="form-check-label">Unconsciousness</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="dangerSevereHeadache">
+                            <label class="form-check-label">Severe headache with blurred vision</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="dangerSeverePain">
+                            <label class="form-check-label">Severe abdominal pain</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="dangerBreathing">
+                            <label class="form-check-label">Difficulty breathing</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="dangerFever">
+                            <label class="form-check-label">Fever > 38°C</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <h5 class="mt-4">YELLOW WARNING SIGNS (Priority Assessment)</h5>
+            <div class="warning-sign-yellow">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="warningEdema">
+                            <label class="form-check-label">Facial/hand edema</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="warningReducedMovements">
+                            <label class="form-check-label">Reduced fetal movements</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="warningVomiting">
+                            <label class="form-check-label">Severe vomiting</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="warningHeadache">
+                            <label class="form-check-label">Persistent headache</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="warningVisual">
+                            <label class="form-check-label">Visual disturbances</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="warningDysuria">
+                            <label class="form-check-label">Dysuria/UTI symptoms</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <h5 class="mt-4">Current Symptoms</h5>
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="sympContractions">
+                        <label class="form-check-label">Regular contractions</label>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="sympLeaking">
+                        <label class="form-check-label">Leaking fluid (ROM)</label>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="sympItching">
+                        <label class="form-check-label">Severe itching</label>
+                    </div>
+                </div>
+            </div>
+
+            <h5 class="mt-4">Risk Factors</h5>
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="riskDiabetes">
+                        <label class="form-check-label">Pre-existing diabetes</label>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="riskHypertension">
+                        <label class="form-check-label">Chronic hypertension</label>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="riskPreviousPreterm">
+                        <label class="form-check-label">Previous preterm birth</label>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="riskPreviousLBW">
+                        <label class="form-check-label">Previous low birth weight</label>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="riskPreviousStillbirth">
+                        <label class="form-check-label">Previous stillbirth</label>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="riskTeen">
+                        <label class="form-check-label">Adolescent (<18)</label>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="riskElderly">
+                        <label class="form-check-label">Advanced age (>35)</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Clinical Notes -->
+            <div class="clinical-notes mt-4">
+                <h5><i class="bi bi-pencil-square"></i> Clinical Notes</h5>
+                <div class="mb-3">
+                    <label class="form-label">Additional clinical observations</label>
+                    <textarea id="clinicalNotes" class="form-control" rows="3" placeholder="Any other relevant clinical findings..."></textarea>
+                </div>
+            </div>
+
+            <button class="btn btn-danger btn-lg w-100 mt-4" onclick="assessMaternal()">
+                <i class="bi bi-heart"></i> Assess Maternal Health
+            </button>
+        </div>
+
+        <!-- Results Section -->
+        <div id="resultsSection" class="mt-4" style="display: none;">
+            <div class="clinical-card">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4 class="mb-0"><i class="bi bi-clipboard2-check"></i> Assessment Results</h4>
+                    <div id="triageResult" class="triage-green"></div>
+                </div>
+
+                <!-- Diagnosis Comparison Side by Side -->
+                <div class="row mt-4">
+                    <div class="col-md-6 mb-3">
+                        <div class="who-diagnosis">
+                            <h5><i class="bi bi-journal-text"></i> WHO Maternal Health Guidelines</h5>
+                            <h3 id="whoDiagnosis" class="text-center text-primary"></h3>
+                            <p id="whoDetails" class="text-muted text-center"></p>
+                            <hr>
+                            <p><strong>Risk Level:</strong> <span id="whoRiskLevel"></span></p>
+                            <p><strong>Actions:</strong> <span id="whoActions"></span></p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="ai-diagnosis">
+                            <h5><i class="bi bi-robot"></i> AI-Assisted Diagnosis</h5>
+                            <div id="aiDiagnosisContent">
+                                <h3 id="aiDiagnosis" class="text-center">Analyzing...</h3>
+                                <p id="aiDetails" class="text-center opacity-75">AI is processing clinical data...</p>
+                                <hr>
+                                <p><strong>Confidence:</strong> <span id="aiConfidence">--</span></p>
+                                <div id="aiDifferential"></div>
+                                <div id="aiRedFlags"></div>
+                                <p><strong>Recommendation:</strong> <span id="aiRecommendation">Please wait...</span></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Danger Sign Summary -->
+                <div id="dangerSummary" class="mt-3"></div>
+
+                <!-- Pre-eclampsia Assessment -->
+                <div id="preeclampsiaCard" class="card mb-3" style="display: none;">
+                    <div class="card-header bg-warning">
+                        <h5>Pre-eclampsia Assessment</h5>
+                    </div>
+                    <div class="card-body">
+                        <p id="preeclampsiaResult"></p>
+                    </div>
+                </div>
+
+                <!-- Unified Management Plan -->
+                <div class="card mb-3 mt-3">
+                    <div class="card-header bg-info text-white">
+                        <h5>Management Plan</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <strong><i class="bi bi-journal-text"></i> WHO Recommended:</strong>
+                                <p id="whoTreatmentPlan" class="mb-0"></p>
+                            </div>
+                            <div class="col-md-6">
+                                <strong><i class="bi bi-robot"></i> AI Recommended:</strong>
+                                <p id="aiTreatmentPlan" class="mb-0"></p>
+                            </div>
+                        </div>
+                        <hr>
+                        <p id="referralPlan"></p>
+                    </div>
+                </div>
+
+                <!-- Follow-up -->
+                <div class="alert alert-warning">
+                    <i class="bi bi-clock"></i> <span id="followUp"></span>
+                </div>
+
+                <!-- ANC Schedule -->
+                <div class="alert alert-info">
+                    <i class="bi bi-calendar"></i> <span id="ancSchedule"></span>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="d-flex gap-2 mt-3">
+                    <button class="btn btn-primary flex-grow-1" onclick="proceedToModule()">
+                        <i class="bi bi-arrow-right"></i> Proceed to Management
+                    </button>
+                    <button class="btn btn-outline-secondary" onclick="resetForm()">
+                        New Assessment
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function resetForm() {
+    document.getElementById('resultsSection').style.display = 'none';
+    const inputs = document.querySelectorAll('input, select, textarea');
+    inputs.forEach(input => {
+        if (input.type === 'checkbox') input.checked = false;
+        else if (input.type !== 'button' && input.type !== 'submit') input.value = '';
+    });
+    document.getElementById('urineProtein').value = 'negative';
+    document.getElementById('previousCSection').value = 'no';
+    document.getElementById('multiplePregnancy').value = 'no';
+    document.getElementById('hiv').value = 'negative';
+    document.getElementById('healthFacility').value = 'Arada Health Center';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function proceedToModule() {
+    alert('Proceed to clinical management');
+}
+
+function assessMaternal() {
+    console.log("Maternal assessment started");
+    
+    // Get values
+    const patientName = document.getElementById('patientName').value || 'Anonymous';
+    const age = parseInt(document.getElementById('age').value) || 28;
+    const gravida = parseInt(document.getElementById('gravida').value) || 2;
+    const parity = parseInt(document.getElementById('parity').value) || 1;
+    const gestationalAge = parseInt(document.getElementById('gestationalAge').value) || 24;
+    const ancVisits = parseInt(document.getElementById('ancVisits').value) || 2;
+    
+    // Get vital signs
+    const temp = parseFloat(document.getElementById('temperature').value) || 37.0;
+    const heartRate = parseInt(document.getElementById('heartRate').value) || 80;
+    const hb = parseFloat(document.getElementById('hb').value) || 12.0;
+    const urineProtein = document.getElementById('urineProtein').value;
+    
+    // Get BP
+    const bpStr = document.getElementById('bp').value;
+    let systolic = 120, diastolic = 80;
+    if (bpStr && bpStr.includes('/')) {
+        const parts = bpStr.split('/');
+        systolic = parseInt(parts[0]) || 120;
+        diastolic = parseInt(parts[1]) || 80;
+    }
+    
+    // Get risk factors
+    const previousCSection = document.getElementById('previousCSection').value === 'yes';
+    const multiplePregnancy = document.getElementById('multiplePregnancy').value === 'yes';
+    const hiv = document.getElementById('hiv').value;
+    
+    // Get RED danger signs
+    const redDangers = [];
+    if (document.getElementById('dangerVaginalBleeding').checked) redDangers.push('Vaginal bleeding');
+    if (document.getElementById('dangerConvulsions').checked) redDangers.push('Convulsions');
+    if (document.getElementById('dangerUnconscious').checked) redDangers.push('Unconsciousness');
+    if (document.getElementById('dangerSevereHeadache').checked) redDangers.push('Severe headache with blurred vision');
+    if (document.getElementById('dangerSeverePain').checked) redDangers.push('Severe abdominal pain');
+    if (document.getElementById('dangerBreathing').checked) redDangers.push('Difficulty breathing');
+    if (document.getElementById('dangerFever').checked && temp > 38) redDangers.push('Fever >38°C');
+    
+    // Get YELLOW warning signs
+    const yellowWarnings = [];
+    if (document.getElementById('warningEdema').checked) yellowWarnings.push('Facial/hand edema');
+    if (document.getElementById('warningReducedMovements').checked) yellowWarnings.push('Reduced fetal movements');
+    if (document.getElementById('warningVomiting').checked) yellowWarnings.push('Severe vomiting');
+    if (document.getElementById('warningHeadache').checked) yellowWarnings.push('Persistent headache');
+    if (document.getElementById('warningVisual').checked) yellowWarnings.push('Visual disturbances');
+    if (document.getElementById('warningDysuria').checked) yellowWarnings.push('Dysuria');
+    
+    // Get symptoms
+    const contractions = document.getElementById('sympContractions').checked;
+    const leaking = document.getElementById('sympLeaking').checked;
+    
+    // Get risk factors list
+    const riskFactors = [];
+    if (document.getElementById('riskDiabetes').checked) riskFactors.push('Diabetes');
+    if (document.getElementById('riskHypertension').checked) riskFactors.push('Chronic hypertension');
+    if (document.getElementById('riskPreviousPreterm').checked) riskFactors.push('Previous preterm');
+    if (document.getElementById('riskPreviousLBW').checked) riskFactors.push('Previous LBW');
+    if (document.getElementById('riskPreviousStillbirth').checked) riskFactors.push('Previous stillbirth');
+    if (document.getElementById('riskTeen').checked || age < 18) riskFactors.push('Adolescent');
+    if (document.getElementById('riskElderly').checked || age > 35) riskFactors.push('Advanced maternal age');
+    
+    // Calculate triage score
+    let score = 0;
+    let triage = 'GREEN';
+    
+    // RED danger signs - automatic RED
+    if (redDangers.length > 0) {
+        triage = 'RED';
+        score += redDangers.length * 5;
+    }
+    
+    // Check for severe pre-eclampsia
+    const severeBP = systolic >= 160 || diastolic >= 110;
+    const severeProtein = urineProtein === '3+' || urineProtein === '4+';
+    const severeSymptoms = document.getElementById('dangerSevereHeadache').checked || 
+                          document.getElementById('warningVisual').checked;
+    
+    if (severeBP && (severeProtein || severeSymptoms)) {
+        triage = 'RED';
+        score += 5;
+    }
+    
+    // Check for pre-eclampsia
+    const highBP = systolic >= 140 || diastolic >= 90;
+    const proteinuria = urineProtein === '1+' || urineProtein === '2+';
+    
+    // Vital sign thresholds
+    if (temp >= 39) score += 3;
+    else if (temp >= 38) score += 1;
+    
+    if (heartRate > 120) score += 2;
+    else if (heartRate > 100) score += 1;
+    
+    // Anemia
+    if (hb < 7) score += 3;
+    else if (hb < 9) score += 2;
+    else if (hb < 11) score += 1;
+    
+    // Determine triage level
+    if (triage === 'RED' || score >= 8) {
+        triage = 'RED';
+    } else if (score >= 4 || yellowWarnings.length > 0 || highBP || proteinuria || contractions || leaking) {
+        triage = 'YELLOW';
+    }
+    
+    // Risk level determination
+    let riskLevel = 'Low Risk';
+    let actions = 'Routine antenatal care';
+    
+    if (redDangers.length > 0 || severeBP) {
+        riskLevel = 'HIGH RISK - Emergency';
+        actions = 'Immediate hospital referral required';
+    } else if (previousCSection || multiplePregnancy || hiv === 'positive' || 
+               riskFactors.length >= 2 || highBP || hb < 9) {
+        riskLevel = 'MODERATE RISK';
+        actions = 'Requires specialized care';
+    } else if (riskFactors.length === 1 || age < 18 || age > 35) {
+        riskLevel = 'ELEVATED RISK';
+        actions = 'Close monitoring required';
+    }
+    
+    // Pre-eclampsia assessment
+    let preeclampsiaResult = '';
+    let preeclampsiaCard = false;
+    
+    if (severeBP && (severeProtein || severeSymptoms)) {
+        preeclampsiaResult = 'SEVERE PRE-ECLAMPSIA - Immediate hospital referral for IV antihypertensives and magnesium sulfate';
+        preeclampsiaCard = true;
+    } else if (highBP && proteinuria) {
+        preeclampsiaResult = 'PRE-ECLAMPSIA - Refer for evaluation within 24 hours';
+        preeclampsiaCard = true;
+    } else if (highBP) {
+        preeclampsiaResult = 'GESTATIONAL HYPERTENSION - Monitor BP twice weekly';
+        preeclampsiaCard = true;
+    } else if (proteinuria) {
+        preeclampsiaResult = 'PROTEINURIA - Check for UTI, repeat urine dipstick';
+        preeclampsiaCard = true;
+    }
+    
+    // ANC schedule recommendation
+    let ancSchedule = '';
+    if (gestationalAge < 12) {
+        ancSchedule = 'First trimester: Confirm pregnancy, dating scan, baseline bloods';
+    } else if (gestationalAge < 20) {
+        ancSchedule = 'Second trimester: Anatomy scan at 18-22 weeks, glucose screening';
+    } else if (gestationalAge < 28) {
+        ancSchedule = 'Third trimester: Growth scan, repeat glucose, BP monitoring';
+    } else if (gestationalAge < 36) {
+        ancSchedule = 'Late third trimester: Fetal presentation, birth planning';
+    } else {
+        ancSchedule = 'Term: Weekly visits, prepare for delivery';
+    }
+    
+    // Build danger sign summary
+    let dangerHtml = '';
+    if (redDangers.length > 0) {
+        dangerHtml += `<div class="alert alert-danger"><strong>RED DANGER SIGNS:</strong> ${redDangers.join(', ')}</div>`;
+    }
+    if (yellowWarnings.length > 0) {
+        dangerHtml += `<div class="alert alert-warning"><strong>YELLOW WARNING SIGNS:</strong> ${yellowWarnings.join(', ')}</div>`;
+    }
+    if (redDangers.length === 0 && yellowWarnings.length === 0) {
+        dangerHtml += `<div class="alert alert-success">No danger signs detected</div>`;
+    }
+    
+    // Display WHO guidelines
+    document.getElementById('whoDiagnosis').textContent = riskLevel;
+    document.getElementById('whoDetails').textContent = actions;
+    document.getElementById('whoRiskLevel').textContent = riskLevel;
+    document.getElementById('whoActions').textContent = actions;
+    document.getElementById('whoTreatmentPlan').textContent = actions;
+    
+    // Display triage
+    const triageDiv = document.getElementById('triageResult');
+    triageDiv.textContent = `TRIAGE: ${triage} (Level ${score}/10)`;
+    triageDiv.className = triage === 'RED' ? 'triage-red' : (triage === 'YELLOW' ? 'triage-yellow' : 'triage-green');
+    
+    document.getElementById('dangerSummary').innerHTML = dangerHtml;
+    
+    if (preeclampsiaCard) {
+        document.getElementById('preeclampsiaCard').style.display = 'block';
+        document.getElementById('preeclampsiaResult').textContent = preeclampsiaResult;
+    } else {
+        document.getElementById('preeclampsiaCard').style.display = 'none';
+    }
+    
+    document.getElementById('followUp').innerHTML = `Follow-up: ${triage === 'RED' ? 'Immediate' : (triage === 'YELLOW' ? 'Within 48 hours' : 'Routine ANC')}`;
+    document.getElementById('ancSchedule').innerHTML = `<strong>ANC Schedule:</strong> ${ancSchedule}`;
+    
+    // Prepare data for AI
+    const aiPatientData = {
+        age: age,
+        gestational_age: gestationalAge,
+        gravida: gravida,
+        parity: parity,
+        systolic: systolic,
+        diastolic: diastolic,
+        temp: temp,
+        heart_rate: heartRate,
+        hb: hb,
+        urine_protein: urineProtein,
+        red_dangers: redDangers,
+        yellow_warnings: yellowWarnings,
+        risk_factors: riskFactors,
+        symptoms: [],
+        clinical_notes: document.getElementById('clinicalNotes').value || '',
+        physician_name: document.getElementById('physicianName').value || '',
+        patient_phone: document.getElementById('patientPhone').value || ''
+    };
+    
+    // Call AI diagnosis
+    document.getElementById('aiDiagnosis').textContent = '🔄 Analyzing...';
+    document.getElementById('aiConfidence').textContent = '--';
+    document.getElementById('aiDetails').textContent = 'AI is processing clinical data...';
+    document.getElementById('aiRecommendation').textContent = 'Please wait...';
+    
+    fetch('/api/ai-maternal-diagnosis', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        credentials: 'same-origin',
+        body: JSON.stringify(aiPatientData)
+    })
+    .then(response => response.json())
+    .then(aiResult => {
+        console.log("AI Maternal Diagnosis result:", aiResult);
+        
+        document.getElementById('aiDiagnosis').textContent = aiResult.primary_diagnosis || riskLevel;
+        document.getElementById('aiConfidence').textContent = aiResult.probability || 'Based on evidence';
+        document.getElementById('aiRecommendation').textContent = aiResult.empiric_treatment?.drug_name || actions;
+        document.getElementById('aiTreatmentPlan').textContent = aiResult.empiric_treatment?.drug_name || actions;
+        
+        let detailsHtml = aiResult.clinical_reasoning || '';
+        
+        if (aiResult.differential_diagnosis && aiResult.differential_diagnosis.length > 0) {
+            let diffHtml = '<div class="mt-3"><strong>📊 Differential Diagnosis:</strong><br>';
+            aiResult.differential_diagnosis.forEach(ddx => {
+                diffHtml += `<div class="mt-1"><span class="badge bg-secondary">${ddx.probability}</span> <strong>${ddx.condition}</strong>: ${ddx.rationale}</div>`;
+            });
+            diffHtml += '</div>';
+            document.getElementById('aiDifferential').innerHTML = diffHtml;
+        }
+        
+        if (aiResult.red_flags && aiResult.red_flags.length > 0) {
+            let flagsHtml = '<div class="mt-3 text-danger"><strong>⚠️ Red Flags:</strong><br>';
+            aiResult.red_flags.forEach(flag => {
+                flagsHtml += `• ${flag}<br>`;
+            });
+            flagsHtml += '</div>';
+            document.getElementById('aiRedFlags').innerHTML = flagsHtml;
+        }
+        
+        document.getElementById('aiDetails').innerHTML = detailsHtml;
+        document.getElementById('referralPlan').innerHTML = `<strong>Referral:</strong> ${aiResult.referral_needed ? 'Refer to obstetrician' : 'Routine care'}`;
+        
+        // Save to database
+        const saveData = {
+            patient_name: patientName,
+            age: age,
+            gravida: gravida,
+            parity: parity,
+            gestational_age: gestationalAge,
+            systolic: systolic,
+            diastolic: diastolic,
+            temp: temp,
+            heart_rate: heartRate,
+            hb: hb,
+            urine_protein: urineProtein,
+            red_dangers: redDangers,
+            yellow_warnings: yellowWarnings,
+            risk_factors: riskFactors,
+            risk_level: riskLevel,
+            actions: actions,
+            triage: triage,
+            triage_score: score,
+            physician_name: document.getElementById('physicianName').value || '',
+            patient_phone: document.getElementById('patientPhone').value || '',
+            clinical_notes: document.getElementById('clinicalNotes').value || ''
+        };
+        
+        fetch('/api/save-maternal', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            credentials: 'same-origin',
+            body: JSON.stringify(saveData)
+        }).catch(error => console.error('Error saving:', error));
+        
+        document.getElementById('resultsSection').style.display = 'block';
+        window.scrollTo({ top: document.getElementById('resultsSection').offsetTop - 100, behavior: 'smooth' });
+    })
+    .catch(error => {
+        console.error('Error calling AI:', error);
+        document.getElementById('aiDiagnosis').textContent = riskLevel;
+        document.getElementById('aiConfidence').textContent = 'Based on WHO guidelines';
+        document.getElementById('aiDetails').textContent = 'AI service unavailable - using WHO guidelines';
+        document.getElementById('aiRecommendation').textContent = actions;
+        document.getElementById('aiTreatmentPlan').textContent = actions;
+        document.getElementById('resultsSection').style.display = 'block';
+    });
+}
+</script>
+{% endblock %}

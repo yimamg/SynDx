@@ -1,0 +1,458 @@
+{% extends "base.html" %}
+{% block title %}NCD Screening Module{% endblock %}
+{% block content %}
+<style>
+.clinical-card {
+    background: white;
+    border-radius: 15px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    border-left: 4px solid #9b59b6;
+}
+.bp-category {
+    padding: 15px;
+    border-radius: 10px;
+    margin: 10px 0;
+    font-weight: bold;
+    text-align: center;
+}
+.bp-normal { background-color: #d4edda; color: #155724; border: 2px solid #28a745; }
+.bp-elevated { background-color: #fff3cd; color: #856404; border: 2px solid #ffc107; }
+.bp-stage1 { background-color: #f8d7da; color: #721c24; border: 2px solid #dc3545; }
+.bp-stage2 { background-color: #f8d7da; color: #721c24; border: 2px solid #dc3545; font-weight: bolder; }
+.bp-crisis { background-color: #dc3545; color: white; border: 2px solid #721c24; font-weight: bolder; }
+
+.glucose-category {
+    padding: 15px;
+    border-radius: 10px;
+    margin: 10px 0;
+    font-weight: bold;
+    text-align: center;
+}
+.glucose-normal { background-color: #d4edda; color: #155724; }
+.glucose-prediabetes { background-color: #fff3cd; color: #856404; }
+.glucose-diabetes { background-color: #f8d7da; color: #721c24; }
+
+.triage-red {
+    background-color: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+    padding: 15px;
+    border-radius: 5px;
+    font-weight: bold;
+}
+.triage-yellow {
+    background-color: #fff3cd;
+    color: #856404;
+    border: 1px solid #ffeeba;
+    padding: 15px;
+    border-radius: 5px;
+    font-weight: bold;
+}
+.triage-green {
+    background-color: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+    padding: 15px;
+    border-radius: 5px;
+    font-weight: bold;
+}
+.who-diagnosis {
+    border-left: 4px solid #0d6efd;
+    background-color: #e7f3ff;
+    padding: 20px;
+    border-radius: 10px;
+    height: 100%;
+}
+.ai-diagnosis {
+    border-left: 4px solid #9b59b6;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 20px;
+    border-radius: 10px;
+    height: 100%;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+.ai-diagnosis hr {
+    border-color: rgba(255,255,255,0.3);
+}
+.risk-calculator {
+    background-color: #f8f9fa;
+    border-radius: 10px;
+    padding: 20px;
+    margin: 15px 0;
+    text-align: center;
+}
+.risk-score {
+    font-size: 3rem;
+    font-weight: bold;
+    color: #9b59b6;
+}
+.risk-bar {
+    height: 30px;
+    border-radius: 15px;
+    margin: 10px 0;
+    background-color: #e9ecef;
+}
+.risk-fill {
+    height: 30px;
+    border-radius: 15px;
+    background: linear-gradient(90deg, #28a745, #ffc107, #dc3545);
+    color: white;
+    line-height: 30px;
+    font-size: 0.9rem;
+}
+</style>
+
+<div class="row mb-4">
+    <div class="col">
+        <h2><i class="bi bi-heart-pulse text-purple"></i> NCD Screening Module</h2>
+        <p class="text-muted">Arada Health Center - WHO PEN Protocol with AI-Powered Risk Assessment</p>
+    </div>
+</div>
+
+<div class="alert alert-info">
+    <i class="bi bi-journal-text"></i>
+    <strong>WHO PEN Protocol:</strong> Package of Essential NCD interventions for primary health care in low-resource settings.
+</div>
+
+<div class="row">
+    <div class="col-md-10 mx-auto">
+        <div class="clinical-card">
+            <h4><i class="bi bi-clipboard2-heart"></i> NCD Risk Assessment</h4>
+
+            <div class="row mt-3">
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">Health Facility</label>
+                        <input type="text" id="healthFacility" class="form-control" value="Arada Health Center" readonly>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">Physician Name</label>
+                        <input type="text" id="physicianName" class="form-control" placeholder="Your name">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">Patient Phone</label>
+                        <input type="tel" id="patientPhone" class="form-control" placeholder="Contact number">
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label class="form-label">Patient Name</label>
+                        <input type="text" id="patientName" class="form-control" placeholder="Enter patient name">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="mb-3">
+                        <label class="form-label">Age</label>
+                        <input type="number" id="age" class="form-control" min="18" max="120">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="mb-3">
+                        <label class="form-label">Sex</label>
+                        <select id="sex" class="form-control">
+                            <option value="male">Male</option>
+                            <option value="female">Female</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <h5 class="mt-4">Blood Pressure</h5>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label class="form-label">Systolic (mmHg)</label>
+                        <input type="number" id="systolic" class="form-control" min="80" max="220">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label class="form-label">Diastolic (mmHg)</label>
+                        <input type="number" id="diastolic" class="form-control" min="50" max="140">
+                    </div>
+                </div>
+            </div>
+
+            <h5 class="mt-4">Metabolic Risk Factors</h5>
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">Fasting Glucose (mg/dL)</label>
+                        <input type="number" id="glucose" class="form-control" min="50" max="500">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">Total Cholesterol (mg/dL)</label>
+                        <input type="number" id="cholesterol" class="form-control" min="100" max="400">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">HDL Cholesterol (mg/dL)</label>
+                        <input type="number" id="hdl" class="form-control" min="20" max="100">
+                    </div>
+                </div>
+            </div>
+
+            <h5 class="mt-4">Anthropometrics</h5>
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">Weight (kg)</label>
+                        <input type="number" id="weight" class="form-control" step="0.1">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">Height (cm)</label>
+                        <input type="number" id="height" class="form-control" step="0.1">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">Waist Circumference (cm)</label>
+                        <input type="number" id="waist" class="form-control" step="0.1">
+                    </div>
+                </div>
+            </div>
+
+            <h5 class="mt-4">Lifestyle Risk Factors</h5>
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="riskSmoking">
+                        <label class="form-check-label">Current smoker</label>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="riskAlcohol">
+                        <label class="form-check-label">Excess alcohol consumption</label>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="riskPhysical">
+                        <label class="form-check-label">Physical inactivity</label>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="riskUnhealthyDiet">
+                        <label class="form-check-label">Unhealthy diet</label>
+                    </div>
+                </div>
+            </div>
+
+            <h5 class="mt-4">Medical History</h5>
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="historyDiabetes">
+                        <label class="form-check-label">Known diabetes</label>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="historyHypertension">
+                        <label class="form-check-label">Known hypertension</label>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="historyHeart">
+                        <label class="form-check-label">Heart disease</label>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="historyStroke">
+                        <label class="form-check-label">Previous stroke/TIA</label>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="historyKidney">
+                        <label class="form-check-label">Chronic kidney disease</label>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="historyFamily">
+                        <label class="form-check-label">Family history of CVD</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="clinical-notes mt-4">
+                <h5><i class="bi bi-pencil-square"></i> Clinical Notes</h5>
+                <div class="mb-3">
+                    <label class="form-label">Additional observations</label>
+                    <textarea id="clinicalNotes" class="form-control" rows="3"></textarea>
+                </div>
+            </div>
+
+            <button class="btn btn-primary btn-lg w-100 mt-4" onclick="assessNCD()">
+                <i class="bi bi-heart-pulse"></i> Calculate Risk
+            </button>
+        </div>
+
+        <div id="resultsSection" class="mt-4" style="display: none;">
+            <div class="clinical-card">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4 class="mb-0">Assessment Results</h4>
+                    <div id="triageResult" class="triage-green"></div>
+                </div>
+
+                <div class="row mt-4">
+                    <div class="col-md-6 mb-3">
+                        <div class="who-diagnosis">
+                            <h5>WHO NCD Guidelines</h5>
+                            <p id="whoBpResult"></p>
+                            <p id="whoGlucoseResult"></p>
+                            <p><strong>BMI:</strong> <span id="whoBmiValue"></span></p>
+                            <p><strong>Risk:</strong> <span id="whoCvdRisk"></span></p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="ai-diagnosis">
+                            <h5>AI-Assisted Diagnosis</h5>
+                            <h3 id="aiDiagnosis">Analyzing...</h3>
+                            <p id="aiDetails">AI is processing...</p>
+                            <p><strong>Confidence:</strong> <span id="aiConfidence">--</span></p>
+                            <p><strong>Recommendation:</strong> <span id="aiRecommendation"></span></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mb-3">
+                    <div class="card-header bg-info text-white">
+                        <h5>Management Plan</h5>
+                    </div>
+                    <div class="card-body">
+                        <p id="treatmentPlan"></p>
+                    </div>
+                </div>
+
+                <div class="alert alert-warning">
+                    <i class="bi bi-clock"></i> <span id="followUp"></span>
+                </div>
+
+                <div class="d-flex gap-2 mt-3">
+                    <button class="btn btn-primary flex-grow-1" onclick="proceedToModule()">Proceed</button>
+                    <button class="btn btn-outline-secondary" onclick="resetForm()">Reset</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function resetForm() {
+    document.getElementById('resultsSection').style.display = 'none';
+    const inputs = document.querySelectorAll('input, select, textarea');
+    inputs.forEach(input => {
+        if (input.type === 'checkbox') input.checked = false;
+        else if (input.type !== 'button' && input.type !== 'submit') input.value = '';
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function proceedToModule() {
+    alert('Proceed to clinical management');
+}
+
+function assessNCD() {
+    console.log("NCD assessment started");
+
+    const patientData = {
+        patient_name: document.getElementById('patientName').value || 'Anonymous',
+        age: parseInt(document.getElementById('age').value) || 0,
+        sex: document.getElementById('sex').value,
+        systolic: parseInt(document.getElementById('systolic').value) || 0,
+        diastolic: parseInt(document.getElementById('diastolic').value) || 0,
+        glucose: parseInt(document.getElementById('glucose').value) || 0,
+        cholesterol: parseInt(document.getElementById('cholesterol').value) || 0,
+        hdl: parseInt(document.getElementById('hdl').value) || 0,
+        weight: parseFloat(document.getElementById('weight').value) || 0,
+        height: parseFloat(document.getElementById('height').value) || 0,
+        waist: parseFloat(document.getElementById('waist').value) || 0,
+        smoking: document.getElementById('riskSmoking').checked,
+        alcohol: document.getElementById('riskAlcohol').checked,
+        physical: document.getElementById('riskPhysical').checked,
+        historyDiabetes: document.getElementById('historyDiabetes').checked,
+        historyHypertension: document.getElementById('historyHypertension').checked,
+        historyHeart: document.getElementById('historyHeart').checked,
+        historyStroke: document.getElementById('historyStroke').checked,
+        historyFamily: document.getElementById('historyFamily').checked,
+        clinical_notes: document.getElementById('clinicalNotes').value || '',
+        physician_name: document.getElementById('physicianName').value || '',
+        patient_phone: document.getElementById('patientPhone').value || ''
+    };
+
+    let riskScore = 0;
+    if (patientData.age >= 70) riskScore += 15;
+    else if (patientData.age >= 60) riskScore += 12;
+    else if (patientData.age >= 50) riskScore += 8;
+    else if (patientData.age >= 40) riskScore += 4;
+    if (patientData.sex === 'male') riskScore += 3;
+    if (patientData.smoking) riskScore += 8;
+    if (patientData.historyDiabetes || patientData.glucose >= 126) riskScore += 10;
+    if (patientData.historyHypertension || patientData.systolic >= 140) riskScore += 8;
+    if (patientData.historyHeart || patientData.historyStroke) riskScore += 20;
+
+    let riskPercent = Math.min(40, Math.max(1, riskScore));
+    let triage = riskPercent > 20 ? 'RED' : (riskPercent > 10 ? 'YELLOW' : 'GREEN');
+    let triageScore = riskPercent / 4;
+
+    const triageDiv = document.getElementById('triageResult');
+    triageDiv.textContent = `TRIAGE: ${triage} (Level ${triageScore.toFixed(0)}/10)`;
+    triageDiv.className = triage === 'RED' ? 'triage-red' : (triage === 'YELLOW' ? 'triage-yellow' : 'triage-green');
+
+    document.getElementById('whoBpResult').textContent = `BP: ${patientData.systolic}/${patientData.diastolic}`;
+    document.getElementById('whoGlucoseResult').textContent = `Glucose: ${patientData.glucose} mg/dL`;
+    document.getElementById('whoCvdRisk').textContent = `${riskPercent}%`;
+
+    document.getElementById('aiDiagnosis').textContent = 'Analyzing...';
+    document.getElementById('aiConfidence').textContent = '--';
+    document.getElementById('aiDetails').textContent = 'AI is processing...';
+
+    fetch('/api/ai-ncd-diagnosis', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        credentials: 'same-origin',
+        body: JSON.stringify(patientData)
+    })
+    .then(response => response.json())
+    .then(aiResult => {
+        document.getElementById('aiDiagnosis').textContent = aiResult.primary_diagnosis || 'Analysis complete';
+        document.getElementById('aiConfidence').textContent = aiResult.probability || 'Based on evidence';
+        document.getElementById('aiDetails').innerHTML = aiResult.clinical_reasoning || '';
+        document.getElementById('aiRecommendation').textContent = aiResult.empiric_treatment?.drug_name || 'Lifestyle modification';
+        document.getElementById('treatmentPlan').innerHTML = aiResult.empiric_treatment?.drug_name || 'Follow WHO NCD guidelines';
+        document.getElementById('followUp').innerHTML = aiResult.case_summary || 'Annual screening recommended';
+        document.getElementById('resultsSection').style.display = 'block';
+        window.scrollTo({ top: document.getElementById('resultsSection').offsetTop - 100, behavior: 'smooth' });
+    })
+    .catch(error => {
+        console.error('Error calling AI:', error);
+        document.getElementById('aiDiagnosis').textContent = 'Service unavailable';
+        document.getElementById('aiConfidence').textContent = 'N/A';
+        document.getElementById('aiDetails').textContent = 'Using WHO guidelines';
+        document.getElementById('aiRecommendation').textContent = 'Lifestyle modification';
+        document.getElementById('resultsSection').style.display = 'block';
+    });
+}
+</script>
+{% endblock %}

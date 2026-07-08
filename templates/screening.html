@@ -1,0 +1,279 @@
+{% extends "base.html" %}
+{% block title %}Patient Screening{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h2><i class="bi bi-stethoscope"></i> Comprehensive Patient Screening</h2>
+        <p class="text-muted">Multi-disease screening and triage system</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Patient Information & Vital Signs</h5>
+            </div>
+            <div class="card-body">
+                <form id="screeningForm" method="POST" action="/screening">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <label class="form-label">Patient ID</label>
+                                <input type="text" class="form-control" name="patient_id" id="patient_id">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <label class="form-label">Age</label>
+                                <input type="number" class="form-control" name="age" id="age" value="30">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <label class="form-label">Sex</label>
+                                <select class="form-control" name="sex" id="sex">
+                                    <option value="Female">Female</option>
+                                    <option value="Male">Male</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <label class="form-label">Occupation</label>
+                                <input type="text" class="form-control" name="occupation" id="occupation">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <label class="form-label">Temperature (°C)</label>
+                                <input type="text" class="form-control" name="temperature" id="temperature" value="37.0">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <label class="form-label">Heart Rate (bpm)</label>
+                                <input type="text" class="form-control" name="heart_rate" id="heart_rate" value="80">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <label class="form-label">Blood Pressure</label>
+                                <input type="text" class="form-control" name="bp" id="bp" value="120/80">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <label class="form-label">Pregnant?</label>
+                                <select class="form-control" name="pregnant" id="pregnant">
+                                    <option value="No">No</option>
+                                    <option value="Yes">Yes</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mt-4">
+                        <div class="col-md-12">
+                            <h5>Symptom Categories</h5>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="card mb-3">
+                                <div class="card-header bg-info text-white">
+                                    <h6 class="mb-0">STI Symptoms</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="symptoms" value="Urethral discharge" id="sym1">
+                                        <label class="form-check-label" for="sym1">Urethral discharge</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="symptoms" value="Vaginal discharge" id="sym2">
+                                        <label class="form-check-label" for="sym2">Vaginal discharge</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="symptoms" value="Genital ulcer(s)" id="sym3">
+                                        <label class="form-check-label" for="sym3">Genital ulcer(s)</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="symptoms" value="Dysuria" id="sym4">
+                                        <label class="form-check-label" for="sym4">Dysuria (painful urination)</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="symptoms" value="Lower abdominal pain" id="sym5">
+                                        <label class="form-check-label" for="sym5">Lower abdominal pain</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="card mb-3">
+                                <div class="card-header bg-info text-white">
+                                    <h6 class="mb-0">Respiratory Symptoms</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="symptoms" value="Cough" id="sym6">
+                                        <label class="form-check-label" for="sym6">Cough</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="symptoms" value="Sputum" id="sym7">
+                                        <label class="form-check-label" for="sym7">Sputum production</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="symptoms" value="Shortness of breath" id="sym8">
+                                        <label class="form-check-label" for="sym8">Shortness of breath</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="symptoms" value="Chest pain" id="sym9">
+                                        <label class="form-check-label" for="sym9">Chest pain</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="card mb-3">
+                                <div class="card-header bg-info text-white">
+                                    <h6 class="mb-0">Systemic Symptoms</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="symptoms" value="Fever" id="sym10">
+                                        <label class="form-check-label" for="sym10">Fever</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="symptoms" value="Headache" id="sym11">
+                                        <label class="form-check-label" for="sym11">Headache</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="symptoms" value="Fatigue" id="sym12">
+                                        <label class="form-check-label" for="sym12">Fatigue</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="symptoms" value="Rash" id="sym13">
+                                        <label class="form-check-label" for="sym13">Rash</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="mb-3">
+                                <label class="form-label">Additional Notes</label>
+                                <textarea class="form-control" name="notes" id="notes" rows="2"></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-12">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-search-heart"></i> Run Comprehensive Screening
+                            </button>
+                            <button type="reset" class="btn btn-secondary">
+                                <i class="bi bi-arrow-counterclockwise"></i> Reset
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Results Section -->
+<div class="row mt-4" id="resultsSection" style="display: none;">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">Screening Results</h5>
+            </div>
+            <div class="card-body">
+                <div id="screeningResults"></div>
+                <button class="btn btn-success mt-3" onclick="newScreening()">
+                    <i class="bi bi-plus-circle"></i> New Screening
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('screeningForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    submitScreening();
+});
+
+function submitScreening() {
+    const form = document.getElementById('screeningForm');
+    const formData = new FormData(form);
+    
+    fetch('/screening', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            displayResults(data.results);
+        } else {
+            alert('Error: ' + (data.error || 'Unknown error occurred'));
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('An error occurred while processing the screening');
+    });
+}
+
+function displayResults(results) {
+    const resultsDiv = document.getElementById('screeningResults');
+    resultsDiv.innerHTML = '';
+    
+    if (results.length === 0) {
+        resultsDiv.innerHTML = '<div class="alert alert-info">No specific infectious disease pattern detected. Consider non-infectious causes.</div>';
+    } else {
+        results.forEach(result => {
+            const urgencyColor = {
+                'Critical': 'danger',
+                'High': 'warning',
+                'Moderate': 'info',
+                'Low': 'success'
+            };
+            
+            const card = `
+                <div class="card mb-3 border-${urgencyColor[result.urgency] || 'secondary'}">
+                    <div class="card-header bg-${urgencyColor[result.urgency] || 'secondary'} text-white">
+                        <strong>${result.condition}</strong> - ${result.urgency}
+                    </div>
+                    <div class="card-body">
+                        <p><strong>Confidence:</strong> ${result.confidence}</p>
+                        <p><strong>Recommendation:</strong> ${result.recommendation}</p>
+                    </div>
+                </div>
+            `;
+            resultsDiv.innerHTML += card;
+        });
+    }
+    
+    document.getElementById('resultsSection').style.display = 'block';
+    document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth' });
+}
+
+function newScreening() {
+    document.getElementById('screeningForm').reset();
+    document.getElementById('resultsSection').style.display = 'none';
+}
+</script>
+{% endblock %}

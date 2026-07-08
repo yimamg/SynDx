@@ -1,0 +1,927 @@
+{% extends "base.html" %}
+{% block title %}Screening & Triage Gateway{% endblock %}
+{% block content %}
+<style>
+.screening-card {
+    background: white;
+    border-radius: 15px;
+    padding: 25px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+.danger-sign-red {
+    background-color: #f8d7da;
+    border-left: 4px solid #dc3545;
+    padding: 15px;
+    margin-bottom: 15px;
+    border-radius: 5px;
+}
+.danger-sign-yellow {
+    background-color: #fff3cd;
+    border-left: 4px solid #ffc107;
+    padding: 15px;
+    margin-bottom: 15px;
+    border-radius: 5px;
+}
+.vital-sign {
+    background-color: #e7f3ff;
+    border-radius: 10px;
+    padding: 15px;
+    text-align: center;
+}
+.vital-value {
+    font-size: 1.8rem;
+    font-weight: bold;
+    color: #0d6efd;
+}
+.triage-red {
+    background-color: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+    padding: 20px;
+    border-radius: 10px;
+    font-weight: bold;
+    text-align: center;
+    font-size: 1.5rem;
+}
+.triage-yellow {
+    background-color: #fff3cd;
+    color: #856404;
+    border: 1px solid #ffeeba;
+    padding: 20px;
+    border-radius: 10px;
+    font-weight: bold;
+    text-align: center;
+    font-size: 1.5rem;
+}
+.triage-green {
+    background-color: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+    padding: 20px;
+    border-radius: 10px;
+    font-weight: bold;
+    text-align: center;
+    font-size: 1.5rem;
+}
+.module-btn {
+    margin: 5px;
+    padding: 15px;
+    border-radius: 10px;
+    transition: all 0.3s;
+}
+.module-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+.validation-error {
+    color: #dc3545;
+    font-size: 0.85rem;
+    margin-top: 0.25rem;
+    display: none;
+}
+.ai-summary-box {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 20px;
+    border-radius: 10px;
+    margin: 20px 0;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+</style>
+
+<div class="row mb-4">
+    <div class="col">
+        <h2><i class="bi bi-clipboard2-check"></i> Universal Screening & Triage Gateway</h2>
+        <p class="text-muted">Arada Health Center - WHO/IMCI-Based Danger Sign Detection</p>
+    </div>
+</div>
+
+<!-- Safety Layer Notice -->
+<div class="alert alert-warning">
+    <i class="bi bi-shield-check"></i>
+    <strong>Safety First:</strong> Universal danger sign screening applied before any module-based assessment.
+</div>
+
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <!-- Screening Form -->
+        <div class="screening-card">
+            <h4 class="mb-4"><i class="bi bi-person-badge"></i> Patient & Facility Information</h4>
+            
+            <!-- Health Facility and Physician -->
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label class="form-label">Health Facility</label>
+                    <input type="text" id="healthFacility" class="form-control" value="Arada Health Center" readonly>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Physician Name</label>
+                    <input type="text" id="physicianName" class="form-control" placeholder="Your name">
+                </div>
+            </div>
+            
+            <!-- Patient Name and Phone -->
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label class="form-label">Patient Name</label>
+                    <input type="text" id="patientName" class="form-control" placeholder="Enter patient name">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Phone Number</label>
+                    <input type="tel" id="phone" class="form-control" placeholder="Contact number">
+                </div>
+            </div>
+            
+            <h4 class="mb-3 mt-4"><i class="bi bi-person-badge"></i> Demographics</h4>
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="mb-3">
+                        <label class="form-label">Age (Years)</label>
+                        <input type="number" id="age" class="form-control" min="0" max="120" placeholder="Age in years">
+                        <div id="ageError" class="validation-error">Age must be between 0-120 years</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="mb-3">
+                        <label class="form-label">Sex</label>
+                        <select id="sex" class="form-control" onchange="validatePregnancy()">
+                            <option value="male">Male</option>
+                            <option value="female">Female</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="mb-3">
+                        <label class="form-label">Pregnant?</label>
+                        <select id="pregnant" class="form-control" disabled>
+                            <option value="no">No</option>
+                            <option value="yes">Yes</option>
+                            <option value="unknown">Unknown</option>
+                        </select>
+                        <div id="pregnancyError" class="validation-error">Pregnancy only applicable for females</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="mb-3">
+                        <label class="form-label">Weight (kg)</label>
+                        <input type="number" id="weight" class="form-control" step="0.1" placeholder="Weight in kg">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">Height (cm)</label>
+                        <input type="number" id="height" class="form-control" step="0.1" placeholder="Height in cm">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">MUAC (cm)</label>
+                        <input type="number" id="muac" class="form-control" step="0.1" placeholder="MUAC measurement">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">HIV Status</label>
+                        <select id="hiv" class="form-control">
+                            <option value="unknown">Unknown</option>
+                            <option value="negative">Negative</option>
+                            <option value="positive">Positive</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <h4 class="mb-3 mt-4"><i class="bi bi-activity"></i> Vital Signs</h4>
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="vital-sign">
+                        <i class="bi bi-thermometer-half fs-2 text-danger"></i>
+                        <div class="vital-value" id="tempDisplay">37.0</div>
+                        <label>Temperature (°C)</label>
+                        <input type="range" id="temperature" class="form-range" min="35" max="42" step="0.1" value="37.0" oninput="document.getElementById('tempDisplay').innerText = this.value">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="vital-sign">
+                        <i class="bi bi-heart-pulse fs-2 text-danger"></i>
+                        <div class="vital-value" id="hrDisplay">80</div>
+                        <label>Heart Rate (bpm)</label>
+                        <input type="range" id="heartRate" class="form-range" min="40" max="200" value="80" oninput="document.getElementById('hrDisplay').innerText = this.value">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="vital-sign">
+                        <i class="bi bi-lungs fs-2 text-primary"></i>
+                        <div class="vital-value" id="rrDisplay">16</div>
+                        <label>Respiratory Rate</label>
+                        <input type="range" id="respRate" class="form-range" min="8" max="60" value="16" oninput="document.getElementById('rrDisplay').innerText = this.value">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="vital-sign">
+                        <i class="bi bi-droplet fs-2 text-info"></i>
+                        <div class="vital-value" id="bpDisplay">120/80</div>
+                        <label>Blood Pressure</label>
+                        <input type="text" id="bp" class="form-control" value="120/80" oninput="document.getElementById('bpDisplay').innerText = this.value">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row mt-3">
+                <div class="col-md-4">
+                    <div class="vital-sign">
+                        <i class="bi bi-droplet fs-2 text-success"></i>
+                        <div class="vital-value" id="o2Display">98</div>
+                        <label>O2 Saturation (%)</label>
+                        <input type="range" id="o2Sat" class="form-range" min="70" max="100" value="98" oninput="document.getElementById('o2Display').innerText = this.value">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="vital-sign">
+                        <i class="bi bi-cup fs-2 text-warning"></i>
+                        <div class="vital-value" id="bloodSugarDisplay">100</div>
+                        <label>Blood Sugar (mg/dL)</label>
+                        <input type="range" id="bloodSugar" class="form-range" min="40" max="400" value="100" oninput="document.getElementById('bloodSugarDisplay').innerText = this.value">
+                    </div>
+                </div>
+            </div>
+
+            <h4 class="mb-3 mt-4"><i class="bi bi-exclamation-triangle text-danger"></i> IMCI Danger Signs</h4>
+            
+            <!-- RED DANGER SIGNS -->
+            <div class="danger-sign-red">
+                <h5><i class="bi bi-exclamation-triangle"></i> RED DANGER SIGNS (Immediate Referral)</h5>
+                <div class="row mt-3">
+                    <div class="col-md-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="dangerConvulsions">
+                            <label class="form-check-label">Convulsions / Seizures</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="dangerUnconscious">
+                            <label class="form-check-label">Unconscious / Lethargic</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="dangerUnableDrink">
+                            <label class="form-check-label">Unable to drink / breastfeed</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="dangerVomiting">
+                            <label class="form-check-label">Vomiting everything</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="dangerRespiratory">
+                            <label class="form-check-label">Severe respiratory distress</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="dangerBleeding">
+                            <label class="form-check-label">Severe bleeding</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="dangerCyanosis">
+                            <label class="form-check-label">Central cyanosis</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="dangerShock">
+                            <label class="form-check-label">Shock (cold extremities, weak pulse)</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- YELLOW DANGER SIGNS -->
+            <div class="danger-sign-yellow mt-3">
+                <h5><i class="bi bi-exclamation-diamond"></i> YELLOW DANGER SIGNS (Priority Assessment)</h5>
+                <div class="row mt-3">
+                    <div class="col-md-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="dangerHypothermia">
+                            <label class="form-check-label">Hypothermia < 35.5°C</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="dangerChestIndrawing">
+                            <label class="form-check-label">Chest indrawing</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="dangerFastBreathing">
+                            <label class="form-check-label">Fast breathing (age-specific)</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="dangerDehydration">
+                            <label class="form-check-label">Some dehydration</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="dangerMalnutrition">
+                            <label class="form-check-label">Severe malnutrition (MUAC < 11.5cm)</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="dangerJaundice">
+                            <label class="form-check-label">Jaundice</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="dangerPallor">
+                            <label class="form-check-label">Severe pallor (severe anemia)</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <h4 class="mb-3 mt-4"><i class="bi bi-chat-left-text"></i> Chief Complaint</h4>
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="chiefComplaint" id="compFever" value="fever">
+                        <label class="form-check-label">Fever</label>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="chiefComplaint" id="compCough" value="cough">
+                        <label class="form-check-label">Cough / Difficulty breathing</label>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="chiefComplaint" id="compDiarrhea" value="diarrhea">
+                        <label class="form-check-label">Diarrhea</label>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="chiefComplaint" id="compVomiting" value="vomiting">
+                        <label class="form-check-label">Vomiting</label>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="chiefComplaint" id="compPain" value="pain">
+                        <label class="form-check-label">Abdominal / Pelvic pain</label>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="chiefComplaint" id="compGenital" value="genital">
+                        <label class="form-check-label">Genital symptoms</label>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="chiefComplaint" id="compHeadache" value="headache">
+                        <label class="form-check-label">Headache</label>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="chiefComplaint" id="compOther" value="other">
+                        <label class="form-check-label">Other</label>
+                    </div>
+                </div>
+            </div>
+
+            <h4 class="mb-3 mt-4"><i class="bi bi-exclamation-circle"></i> Risk Factors</h4>
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="riskMalaria">
+                        <label class="form-check-label">Malaria-endemic area</label>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="riskTB">
+                        <label class="form-check-label">TB contact</label>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="riskSTI">
+                        <label class="form-check-label">Unprotected sex / multiple partners</label>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="riskTravel">
+                        <label class="form-check-label">Recent travel</label>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="riskOutbreak">
+                        <label class="form-check-label">Known outbreak area</label>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="riskDiabetes">
+                        <label class="form-check-label">Diabetes</label>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="riskHypertension">
+                        <label class="form-check-label">Hypertension</label>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="riskHeartDisease">
+                        <label class="form-check-label">Heart disease</label>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="riskAsthma">
+                        <label class="form-check-label">Asthma/COPD</label>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="riskImmunocompromised">
+                        <label class="form-check-label">Immunocompromised</label>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="riskSmoking">
+                        <label class="form-check-label">Smoking</label>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="riskAlcohol">
+                        <label class="form-check-label">Alcohol use</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Run Screening Button -->
+            <div class="text-center mt-4">
+                <button class="btn btn-primary btn-lg" onclick="runScreening()">
+                    <i class="bi bi-shield-check"></i> Run Universal Screening
+                </button>
+            </div>
+        </div>
+
+        <!-- Screening Results -->
+        <div id="resultsSection" class="mt-4" style="display: none;">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h4>Screening & Triage Results</h4>
+                </div>
+                <div class="card-body">
+                    <!-- AI Summary Box -->
+                    <div class="ai-summary-box" id="aiSummary">
+                        <!-- AI summary will be inserted here -->
+                    </div>
+                    
+                    <!-- Triage Result -->
+                    <div id="triageResult" class="triage-green"></div>
+                    
+                    <!-- Danger Sign Summary -->
+                    <div id="dangerSummary" class="mt-3"></div>
+                    
+                    <!-- Vital Signs Summary -->
+                    <div class="row mt-3">
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header bg-info text-white">
+                                    <h6>Vital Signs Summary</h6>
+                                </div>
+                                <div class="card-body">
+                                    <table class="table table-sm">
+                                        <tr><td>Temperature</td><td id="summaryTemp"></td></tr>
+                                        <tr><td>Heart Rate</td><td id="summaryHR"></td></tr>
+                                        <tr><td>Respiratory Rate</td><td id="summaryRR"></td></tr>
+                                        <tr><td>Blood Pressure</td><td id="summaryBP"></td></tr>
+                                        <tr><td>O2 Saturation</td><td id="summaryO2"></td></tr>
+                                        <tr><td>Blood Sugar</td><td id="summaryBS"></td></tr>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header bg-success text-white">
+                                    <h6>Recommended Module</h6>
+                                </div>
+                                <div class="card-body text-center">
+                                    <h3 id="recommendedModule"></h3>
+                                    <p id="moduleReason" class="text-muted"></p>
+                                    <div id="moduleButtons" class="mt-3">
+                                        <!-- Module buttons will be inserted here -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Action Buttons -->
+                    <div class="row mt-3">
+                        <div class="col-12 text-center">
+                            <button class="btn btn-success" onclick="proceedToModule()" id="proceedBtn">
+                                Proceed to Module
+                            </button>
+                            <button class="btn btn-secondary" onclick="resetScreening()">
+                                New Screening
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function validatePregnancy() {
+    const sex = document.getElementById('sex').value;
+    const pregnantSelect = document.getElementById('pregnant');
+    const pregnancyError = document.getElementById('pregnancyError');
+    
+    if (sex === 'male') {
+        pregnantSelect.disabled = true;
+        pregnantSelect.value = 'no';
+        pregnancyError.style.display = 'block';
+    } else {
+        pregnantSelect.disabled = false;
+        pregnancyError.style.display = 'none';
+    }
+}
+
+function validateAge() {
+    const age = parseInt(document.getElementById('age').value);
+    const ageError = document.getElementById('ageError');
+    
+    if (age < 0 || age > 120) {
+        ageError.style.display = 'block';
+        return false;
+    } else {
+        ageError.style.display = 'none';
+        return true;
+    }
+}
+
+function generateAISummary(patientData, triage, score, redDangers, yellowDangers, riskFactors) {
+    let summary = `<h5><i class="bi bi-robot"></i> AI Clinical Summary</h5>`;
+    summary += `<p><strong>Patient:</strong> ${patientData.name} (${patientData.age} years, ${patientData.sex})</p>`;
+    
+    if (redDangers.length > 0) {
+        summary += `<p><span class="badge bg-danger">⚠️ RED ALERT</span> Immediate referral indicated due to: ${redDangers.join(', ')}</p>`;
+    } else if (yellowDangers.length > 0) {
+        summary += `<p><span class="badge bg-warning">⚠️ YELLOW ALERT</span> Priority assessment needed for: ${yellowDangers.join(', ')}</p>`;
+    } else {
+        summary += `<p><span class="badge bg-success">✅ STABLE</span> No immediate danger signs detected</p>`;
+    }
+    
+    summary += `<p><strong>Triage Level:</strong> ${triage} (Score: ${score}/10)</p>`;
+    
+    if (riskFactors.length > 0) {
+        summary += `<p><small>Risk factors identified: ${riskFactors.join(', ')}</small></p>`;
+    }
+    
+    return summary;
+}
+
+function runScreening() {
+    console.log("runScreening function called");
+    
+    // Validate inputs
+    if (!validateAge()) {
+        alert('Please correct age value (0-120 years)');
+        return;
+    }
+    
+    // Get values
+    const patientName = document.getElementById('patientName').value || 'Anonymous';
+    const age = parseInt(document.getElementById('age').value) || 30;
+    const sex = document.getElementById('sex').value;
+    const pregnant = document.getElementById('pregnant').value;
+    const weight = parseFloat(document.getElementById('weight').value) || 70;
+    const height = parseFloat(document.getElementById('height').value) || 170;
+    const muac = parseFloat(document.getElementById('muac').value) || 25;
+    const phone = document.getElementById('phone').value || '';
+    const physicianName = document.getElementById('physicianName').value || '';
+    const hiv = document.getElementById('hiv').value;
+    
+    // Get vitals
+    const temp = parseFloat(document.getElementById('temperature').value) || 37.0;
+    const heartRate = parseInt(document.getElementById('heartRate').value) || 80;
+    const respRate = parseInt(document.getElementById('respRate').value) || 16;
+    const o2Sat = parseInt(document.getElementById('o2Sat').value) || 98;
+    const bloodSugar = parseInt(document.getElementById('bloodSugar').value) || 100;
+    const bp = document.getElementById('bp').value;
+    
+    // Parse BP
+    let systolic = 120, diastolic = 80;
+    if (bp.includes('/')) {
+        const parts = bp.split('/');
+        systolic = parseInt(parts[0]) || 120;
+        diastolic = parseInt(parts[1]) || 80;
+    }
+    
+    // Get chief complaint
+    let chiefComplaint = 'other';
+    const complaintRadios = document.getElementsByName('chiefComplaint');
+    for (let radio of complaintRadios) {
+        if (radio.checked) {
+            chiefComplaint = radio.value;
+            break;
+        }
+    }
+    
+    // Get danger signs
+    const redDangers = [];
+    if (document.getElementById('dangerConvulsions').checked) redDangers.push('Convulsions');
+    if (document.getElementById('dangerUnconscious').checked) redDangers.push('Unconscious');
+    if (document.getElementById('dangerUnableDrink').checked) redDangers.push('Unable to drink');
+    if (document.getElementById('dangerVomiting').checked) redDangers.push('Vomiting everything');
+    if (document.getElementById('dangerRespiratory').checked) redDangers.push('Severe respiratory distress');
+    if (document.getElementById('dangerBleeding').checked) redDangers.push('Severe bleeding');
+    if (document.getElementById('dangerCyanosis').checked) redDangers.push('Cyanosis');
+    if (document.getElementById('dangerShock').checked) redDangers.push('Shock');
+    
+    const yellowDangers = [];
+    if (document.getElementById('dangerHypothermia').checked) yellowDangers.push('Hypothermia');
+    if (document.getElementById('dangerChestIndrawing').checked) yellowDangers.push('Chest indrawing');
+    if (document.getElementById('dangerFastBreathing').checked) yellowDangers.push('Fast breathing');
+    if (document.getElementById('dangerDehydration').checked) yellowDangers.push('Dehydration');
+    if (document.getElementById('dangerMalnutrition').checked) yellowDangers.push('Severe malnutrition');
+    if (document.getElementById('dangerJaundice').checked) yellowDangers.push('Jaundice');
+    if (document.getElementById('dangerPallor').checked) yellowDangers.push('Severe pallor');
+    
+    // Get risk factors
+    const riskFactors = [];
+    if (document.getElementById('riskMalaria').checked) riskFactors.push('Malaria');
+    if (document.getElementById('riskTB').checked) riskFactors.push('TB contact');
+    if (document.getElementById('riskSTI').checked) riskFactors.push('STI risk');
+    if (document.getElementById('riskTravel').checked) riskFactors.push('Travel');
+    if (document.getElementById('riskOutbreak').checked) riskFactors.push('Outbreak area');
+    if (document.getElementById('riskDiabetes').checked) riskFactors.push('Diabetes');
+    if (document.getElementById('riskHypertension').checked) riskFactors.push('Hypertension');
+    if (document.getElementById('riskHeartDisease').checked) riskFactors.push('Heart disease');
+    if (document.getElementById('riskAsthma').checked) riskFactors.push('Asthma/COPD');
+    if (document.getElementById('riskImmunocompromised').checked) riskFactors.push('Immunocompromised');
+    if (document.getElementById('riskSmoking').checked) riskFactors.push('Smoking');
+    if (document.getElementById('riskAlcohol').checked) riskFactors.push('Alcohol use');
+    
+    // Calculate triage score
+    let score = 0;
+    let triage = 'GREEN';
+    let triageReason = [];
+    
+    // RED DANGER SIGNS - automatic RED
+    if (redDangers.length > 0) {
+        triage = 'RED';
+        triageReason.push(`${redDangers.length} RED danger sign(s)`);
+        score += redDangers.length * 5;
+    }
+    
+    // Vital sign thresholds
+    if (temp >= 39) { score += 3; triageReason.push('High fever'); }
+    else if (temp >= 38) { score += 1; }
+    
+    if (temp <= 35.5) { score += 3; triageReason.push('Hypothermia'); }
+    
+    // Respiratory rate thresholds
+    if (respRate >= 30) { score += 2; triageReason.push('Tachypnea'); }
+    
+    // Heart rate thresholds
+    if (heartRate > 140) { score += 2; triageReason.push('Tachycardia'); }
+    else if (heartRate > 120) { score += 1; }
+    if (heartRate < 50) { score += 2; triageReason.push('Bradycardia'); }
+    
+    // O2 saturation
+    if (o2Sat < 90) { score += 3; triageReason.push('Severe hypoxemia'); }
+    else if (o2Sat < 94) { score += 1; triageReason.push('Mild hypoxemia'); }
+    
+    // Blood pressure thresholds
+    if (systolic < 90) { score += 3; triageReason.push('Hypotension'); }
+    else if (systolic > 160) { score += 2; triageReason.push('Hypertension'); }
+    
+    // Blood sugar
+    if (bloodSugar < 70) { score += 2; triageReason.push('Hypoglycemia'); }
+    else if (bloodSugar > 200) { score += 2; triageReason.push('Hyperglycemia'); }
+    
+    // Malnutrition
+    if (muac < 11.5) { 
+        score += 3; 
+        triageReason.push('Severe malnutrition');
+        if (triage !== 'RED') triage = 'YELLOW';
+    }
+    
+    // Pregnancy
+    if (pregnant === 'yes') {
+        score += 1;
+        if (systolic >= 160) triageReason.push('Severe hypertension in pregnancy');
+    }
+    
+    // Determine triage level based on score and danger signs
+    if (triage === 'RED' || score >= 10) {
+        triage = 'RED';
+    } else if (score >= 5 || yellowDangers.length > 0) {
+        triage = 'YELLOW';
+    } else {
+        triage = 'GREEN';
+    }
+    
+    // Determine recommended module based on chief complaint
+    let recommendedModule = '';
+    let moduleReason = '';
+    
+    switch(chiefComplaint) {
+        case 'fever':
+            recommendedModule = 'Fever & Malaria';
+            moduleReason = 'Based on fever as chief complaint';
+            break;
+        case 'cough':
+            recommendedModule = 'Respiratory';
+            moduleReason = 'Based on respiratory symptoms';
+            break;
+        case 'diarrhea':
+            recommendedModule = 'Diarrhea';
+            moduleReason = 'Based on diarrhea as chief complaint';
+            break;
+        case 'pain':
+            if (sex === 'female') {
+                recommendedModule = 'Maternal Health';
+                moduleReason = 'Based on abdominal/pelvic pain in female';
+            } else {
+                recommendedModule = 'General Assessment';
+                moduleReason = 'Please select specific module';
+            }
+            break;
+        case 'genital':
+            recommendedModule = 'STI';
+            moduleReason = 'Based on genital symptoms';
+            break;
+        case 'headache':
+            if (pregnant === 'yes') {
+                recommendedModule = 'Maternal Health';
+                moduleReason = 'Headache in pregnancy - assess for pre-eclampsia';
+            } else {
+                recommendedModule = 'NCD';
+                moduleReason = 'Consider hypertension screening';
+            }
+            break;
+        default:
+            recommendedModule = 'General Assessment';
+            moduleReason = 'Please select specific module based on symptoms';
+    }
+    
+    // Generate AI Summary
+    const patientData = {
+        name: patientName,
+        age: age,
+        sex: sex
+    };
+    const aiSummary = generateAISummary(patientData, triage, score, redDangers, yellowDangers, riskFactors);
+    document.getElementById('aiSummary').innerHTML = aiSummary;
+    
+    // Build danger sign summary
+    let dangerHtml = '';
+    if (redDangers.length > 0) {
+        dangerHtml += `<div class="alert alert-danger"><strong>RED DANGER SIGNS:</strong> ${redDangers.join(', ')}</div>`;
+    }
+    if (yellowDangers.length > 0) {
+        dangerHtml += `<div class="alert alert-warning"><strong>YELLOW DANGER SIGNS:</strong> ${yellowDangers.join(', ')}</div>`;
+    }
+    if (redDangers.length === 0 && yellowDangers.length === 0) {
+        dangerHtml += `<div class="alert alert-success">No danger signs detected</div>`;
+    }
+    
+    // Build module buttons
+    let moduleButtons = '';
+    const modules = {
+        'Fever & Malaria': "{{ url_for('fever_module') }}",
+        'Respiratory': "{{ url_for('respiratory_module') }}",
+        'Maternal Health': "{{ url_for('maternal_module') }}",
+        'STI': "{{ url_for('sti_diagnosis') }}",
+        'Diarrhea': "{{ url_for('diarrhea_module') }}",
+        'NCD': "{{ url_for('ncd_module') }}"
+    };
+    
+    for (let [name, url] of Object.entries(modules)) {
+        moduleButtons += `<a href="${url}" class="btn btn-outline-primary module-btn">${name}</a> `;
+    }
+    
+    // ========== SAVE TO DATABASE ==========
+    console.log("Saving to database...");
+    fetch('/api/save-screening', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        credentials: 'same-origin',
+        body: JSON.stringify({
+            patient_name: patientName,
+            age: age,
+            sex: sex,
+            pregnant: pregnant,
+            temp: temp,
+            heart_rate: heartRate,
+            resp_rate: respRate,
+            bp: bp,
+            o2_sat: o2Sat,
+            blood_sugar: bloodSugar,
+            danger_signs: redDangers.concat(yellowDangers),
+            risk_factors: riskFactors,
+            chief_complaint: chiefComplaint,
+            triage: triage,
+            triage_score: score,
+            recommended_module: recommendedModule,
+            physician_name: physicianName
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            console.log('Screening saved with ID:', data.case_id);
+        } else {
+            console.error('Error saving:', data.error);
+        }
+    })
+    .catch(error => console.error('Error saving screening:', error));
+    
+    // Display results
+    const triageDiv = document.getElementById('triageResult');
+    triageDiv.textContent = `TRIAGE: ${triage} (Level ${score}/10)`;
+    triageDiv.className = triage === 'RED' ? 'triage-red' : (triage === 'YELLOW' ? 'triage-yellow' : 'triage-green');
+    
+    document.getElementById('dangerSummary').innerHTML = dangerHtml;
+    
+    document.getElementById('summaryTemp').textContent = temp + '°C';
+    document.getElementById('summaryHR').textContent = heartRate + ' bpm';
+    document.getElementById('summaryRR').textContent = respRate + '/min';
+    document.getElementById('summaryBP').textContent = bp;
+    document.getElementById('summaryO2').textContent = o2Sat + '%';
+    document.getElementById('summaryBS').textContent = bloodSugar + ' mg/dL';
+    
+    document.getElementById('recommendedModule').textContent = recommendedModule;
+    document.getElementById('moduleReason').textContent = moduleReason;
+    document.getElementById('moduleButtons').innerHTML = moduleButtons;
+    
+    // Store recommended module for proceed button
+    window.recommendedModule = recommendedModule;
+    
+    document.getElementById('resultsSection').style.display = 'block';
+    
+    // Log for debugging
+    console.log(`Screening - Triage: ${triage}, Score: ${score}, Module: ${recommendedModule}`);
+}
+
+function proceedToModule() {
+    const moduleMap = {
+        'Fever & Malaria': "{{ url_for('fever_module') }}",
+        'Respiratory': "{{ url_for('respiratory_module') }}",
+        'Maternal Health': "{{ url_for('maternal_module') }}",
+        'STI': "{{ url_for('sti_diagnosis') }}",
+        'Diarrhea': "{{ url_for('diarrhea_module') }}",
+        'NCD': "{{ url_for('ncd_module') }}"
+    };
+    
+    if (window.recommendedModule && moduleMap[window.recommendedModule]) {
+        window.location.href = moduleMap[window.recommendedModule];
+    } else {
+        alert('Please select a module from the buttons above');
+    }
+}
+
+function resetScreening() {
+    document.getElementById('resultsSection').style.display = 'none';
+    window.scrollTo(0, 0);
+}
+
+// Initialize validation on page load
+window.onload = function() {
+    validatePregnancy();
+};
+</script>
+{% endblock %}

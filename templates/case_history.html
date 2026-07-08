@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+{% block title %}Case History{% endblock %}
+{% block content %}
+<style>
+.stat-card {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 15px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+.stat-value {
+    font-size: 2rem;
+    font-weight: bold;
+}
+.filter-section {
+    background: #f8f9fa;
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+.module-badge {
+    padding: 5px 10px;
+    border-radius: 15px;
+    font-size: 0.8rem;
+    color: white;
+    display: inline-block;
+}
+.module-screening { background-color: #6c757d; }
+.module-respiratory { background-color: #3498db; }
+.module-fever { background-color: #e74c3c; }
+.module-sti { background-color: #27ae60; }
+.module-maternal { background-color: #e84393; }
+.module-diarrhea { background-color: #f39c12; }
+.module-ncd { background-color: #9b59b6; }
+</style>
+
+<div class="row mb-4">
+    <div class="col">
+        <h2><i class="bi bi-clock-history"></i> Case History</h2>
+        <p class="text-muted">All patient encounters across all clinical modules</p>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-value">{{ total_cases }}</div>
+            <div class="stat-label">Total Cases</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+            <div class="stat-value">{{ unique_patients }}</div>
+            <div class="stat-label">Unique Patients</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+            <div class="stat-value">{{ module_counts|length }}</div>
+            <div class="stat-label">Active Modules</div>
+        </div>
+    </div>
+</div>
+
+<!-- Module Distribution -->
+<div class="row mb-4">
+    {% for module in module_counts %}
+    <div class="col-md-2 col-4 mb-2">
+        <div class="card">
+            <div class="card-body p-2 text-center">
+                <span class="module-badge module-{{ module.module_type }}">
+                    {{ module.module_type|upper }}
+                </span>
+                <h5 class="mt-1">{{ module.count }}</h5>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Filter Section -->
+<div class="filter-section">
+    <div class="row">
+        <div class="col-md-4">
+            <input type="text" id="searchInput" class="form-control" placeholder="Search patient...">
+        </div>
+        <div class="col-md-4">
+            <select id="moduleFilter" class="form-control">
+                <option value="all">All Modules</option>
+                <option value="screening">Screening</option>
+                <option value="respiratory">Respiratory</option>
+                <option value="fever">Fever</option>
+                <option value="sti">STI</option>
+                <option value="maternal">Maternal</option>
+                <option value="diarrhea">Diarrhea</option>
+                <option value="ncd">NCD</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <select id="triageFilter" class="form-control">
+                <option value="all">All Triage</option>
+                <option value="RED">RED - Urgent</option>
+                <option value="YELLOW">YELLOW - Priority</option>
+                <option value="GREEN">GREEN - Routine</option>
+            </select>
+        </div>
+    </div>
+</div>
+
+<!-- Cases Table -->
+<div class="card">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0">All Encounters</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover" id="casesTable">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Patient</th>
+                        <th>Module</th>
+                        <th>Diagnosis</th>
+                        <th>Triage</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for case in cases %}
+                    <tr>
+                        <td>{{ case.encounter_date[:10] if case.encounter_date else 'N/A' }}</td>
+                        <td>{{ case.patient_name or 'Anonymous' }}</td>
+                        <td>
+                            <span class="module-badge module-{{ case.module_type }}">
+                                {{ case.module_type|upper }}
+                            </span>
+                        </td>
+                        <td>{{ case.diagnosis or 'N/A' }}</td>
+                        <td>
+                            {% if case.triage == 'RED' %}
+                                <span class="badge bg-danger">RED</span>
+                            {% elif case.triage == 'YELLOW' %}
+                                <span class="badge bg-warning">YELLOW</span>
+                            {% else %}
+                                <span class="badge bg-success">GREEN</span>
+                            {% endif %}
+                            <br><small>Score: {{ case.triage_score }}</small>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" class="text-center text-muted">
+                            <p class="mt-3">No cases found. Complete assessments in any module.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+function filterTable() {
+    const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+    const moduleFilter = document.getElementById('moduleFilter').value;
+    const triageFilter = document.getElementById('triageFilter').value;
+    
+    const rows = document.querySelectorAll('#casesTable tbody tr');
+    
+    rows.forEach(row => {
+        const text = row.textContent.toLowerCase();
+        const module = row.querySelector('td:nth-child(3) .module-badge')?.textContent.toLowerCase() || '';
+        const triage = row.querySelector('td:nth-child(5) .badge')?.textContent || '';
+        
+        const matchesSearch = searchTerm === '' || text.includes(searchTerm);
+        const matchesModule = moduleFilter === 'all' || module.includes(moduleFilter);
+        const matchesTriage = triageFilter === 'all' || triage.includes(triageFilter);
+        
+        row.style.display = matchesSearch && matchesModule && matchesTriage ? '' : 'none';
+    });
+}
+
+document.getElementById('searchInput').addEventListener('keyup', filterTable);
+document.getElementById('moduleFilter').addEventListener('change', filterTable);
+document.getElementById('triageFilter').addEventListener('change', filterTable);
+</script>
+{% endblock %}

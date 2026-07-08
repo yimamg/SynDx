@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+{% block title %}PHC Dashboard{% endblock %}
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h2><i class="bi bi-speedometer2"></i> Primary Health Care Dashboard</h2>
+        <p class="text-muted">Welcome back, {{ session.full_name or session.username }}! AI-Assisted Clinical Decision Support</p>
+    </div>
+    <div class="col text-end">
+        <span class="badge bg-success me-2">Safety Layer: Active</span>
+        <span class="badge bg-info">Shadow Mode: Validation</span>
+    </div>
+</div>
+
+<!-- Safety Layer Status -->
+<div class="alert alert-warning mb-4">
+    <div class="row">
+        <div class="col">
+            <i class="bi bi-shield-check fs-4 me-2"></i>
+            <strong>Universal Screening Required:</strong> All patients must complete screening before module-based assessment.
+        </div>
+        <div class="col-auto">
+            <a href="{{ url_for('screening_triage') }}" class="btn btn-warning">
+                <i class="bi bi-clipboard2-check"></i> Start Screening
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="stat-card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+            <i class="bi bi-people"></i>
+            <div class="stat-value">{{ patients_count }}</div>
+            <div class="stat-label">Total Patients</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+            <i class="bi bi-clipboard-data"></i>
+            <div class="stat-value">{{ encounters_count }}</div>
+            <div class="stat-label">Total Encounters</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+            <i class="bi bi-shield-check"></i>
+            <div class="stat-value">{{ screenings_count }}</div>
+            <div class="stat-label">Screenings</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+            <i class="bi bi-robot"></i>
+            <div class="stat-value">{{ ai_assists }}</div>
+            <div class="stat-label">AI Assists</div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mb-4">
+    <div class="col-12">
+        <h4><i class="bi bi-lightning"></i> Quick Actions</h4>
+    </div>
+    <div class="col-md-3">
+        <div class="quick-action-card" onclick="window.location.href='{{ url_for('screening_triage') }}'">
+            <div class="quick-action-icon"><i class="bi bi-clipboard2-check text-warning"></i></div>
+            <h5>New Screening</h5>
+            <p class="text-muted small">Universal intake & triage</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="quick-action-card" onclick="window.location.href='{{ url_for('case_history') }}'">
+            <div class="quick-action-icon"><i class="bi bi-clock-history"></i></div>
+            <h5>Case History</h5>
+            <p class="text-muted small">View all patient cases</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="quick-action-card" onclick="window.location.href='{{ url_for('shadow_mode') }}'">
+            <div class="quick-action-icon"><i class="bi bi-eye-slash"></i></div>
+            <h5>Shadow Mode</h5>
+            <p class="text-muted small">Validation dashboard</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="quick-action-card" onclick="window.location.href='{{ url_for('audit_logs') }}'">
+            <div class="quick-action-icon"><i class="bi bi-journal-check"></i></div>
+            <h5>Audit Logs</h5>
+            <p class="text-muted small">Decision traceability</p>
+        </div>
+    </div>
+</div>
+
+<!-- Clinical Modules (Now accessible after screening) -->
+<div class="row mb-4">
+    <div class="col-12">
+        <h4><i class="bi bi-grid-3x3-gap-fill"></i> Clinical Modules</h4>
+        <p class="text-muted">Access after screening for focused assessment</p>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="module-card fever" onclick="window.location.href='{{ url_for('fever_module') }}'">
+            <div class="module-icon"><i class="bi bi-thermometer-half text-danger"></i></div>
+            <h5>Fever & Malaria</h5>
+            <p class="text-muted small">Malaria RDT, TB screen, viral fever</p>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="module-card respiratory" onclick="window.location.href='{{ url_for('respiratory_module') }}'">
+            <div class="module-icon"><i class="bi bi-lungs text-primary"></i></div>
+            <h5>Respiratory</h5>
+            <p class="text-muted small">Pneumonia (IMCI), Asthma, COVID</p>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="module-card maternal" onclick="window.location.href='{{ url_for('maternal_module') }}'">
+            <div class="module-icon"><i class="bi bi-heart text-danger"></i></div>
+            <h5>Maternal Health</h5>
+            <p class="text-muted small">ANC danger signs, preeclampsia</p>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="module-card sti" onclick="window.location.href='{{ url_for('sti_diagnosis') }}'">
+            <div class="module-icon"><i class="bi bi-droplet text-success"></i></div>
+            <h5>STI (WHO 2016)</h5>
+            <p class="text-muted small">Syndromic management, AI-enhanced</p>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="module-card diarrhea" onclick="window.location.href='{{ url_for('diarrhea_module') }}'">
+            <div class="module-icon"><i class="bi bi-droplet-half text-warning"></i></div>
+            <h5>Diarrhea</h5>
+            <p class="text-muted small">Dehydration assessment, rehydration</p>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="module-card ncd" onclick="window.location.href='{{ url_for('ncd_module') }}'">
+            <div class="module-icon"><i class="bi bi-heart-pulse text-purple"></i></div>
+            <h5>NCD Screening</h5>
+            <p class="text-muted small">Hypertension, diabetes risk</p>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Screenings -->
+<div class="card">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0"><i class="bi bi-clock-history"></i> Recent Screenings</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Patient</th>
+                        <th>Triage</th>
+                        <th>Danger Signs</th>
+                        <th>Module</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for screening in recent_screenings %}
+                    <tr>
+                        <td>{{ screening.date[:10] if screening.date else 'N/A' }}</td>
+                        <td>{{ screening.patient_name or 'Anonymous' }}</td>
+                        <td>
+                            {% if screening.triage == 'RED' %}
+                                <span class="badge bg-danger">RED</span>
+                            {% elif screening.triage == 'YELLOW' %}
+                                <span class="badge bg-warning">YELLOW</span>
+                            {% else %}
+                                <span class="badge bg-success">GREEN</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ screening.danger_count }}</td>
+                        <td>{{ screening.recommended_module }}</td>
+                        <td>
+                            <a href="/screening/{{ screening.id }}" class="btn btn-sm btn-outline-primary">
+                                View
+                            </a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="text-center text-muted">
+                            <i class="bi bi-inbox" style="font-size: 2rem;"></i>
+                            <p class="mt-2">No screenings yet. Start a new screening.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

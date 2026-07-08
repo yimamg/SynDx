@@ -1,0 +1,336 @@
+{% extends "base.html" %}
+{% block title %}About SynDx{% endblock %}
+{% block content %}
+<style>
+.about-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 50px 20px;
+    border-radius: 15px;
+    margin-bottom: 30px;
+    text-align: center;
+}
+.about-header h1 {
+    font-size: 3rem;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+.about-header p {
+    font-size: 1.2rem;
+    opacity: 0.9;
+}
+.feature-card {
+    background: white;
+    border-radius: 10px;
+    padding: 25px;
+    height: 100%;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    transition: transform 0.3s;
+}
+.feature-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+}
+.feature-icon {
+    font-size: 2.5rem;
+    margin-bottom: 15px;
+    color: #667eea;
+}
+.module-badge {
+    background: #e9ecef;
+    padding: 5px 10px;
+    border-radius: 15px;
+    margin: 2px;
+    display: inline-block;
+}
+.team-section {
+    background: #f8f9fa;
+    padding: 40px;
+    border-radius: 15px;
+    margin-top: 30px;
+}
+.partner-logo {
+    max-width: 150px;
+    margin: 20px;
+    filter: grayscale(100%);
+    opacity: 0.7;
+    transition: all 0.3s;
+}
+.partner-logo:hover {
+    filter: grayscale(0%);
+    opacity: 1;
+}
+.timeline {
+    position: relative;
+    padding: 20px 0;
+}
+.timeline-item {
+    padding: 20px;
+    border-left: 3px solid #667eea;
+    margin-bottom: 20px;
+    background: #f8f9fa;
+    border-radius: 0 10px 10px 0;
+}
+.timeline-date {
+    font-weight: bold;
+    color: #667eea;
+}
+</style>
+
+<div class="about-header">
+    <h1><i class="bi bi-heart-pulse"></i> SynDx-PHC</h1>
+    <p class="lead">Syndromic Diagnosis & Surveillance System</p>
+    <p>Version 1.0 | WHO 2016 Guidelines | AI-Powered | SynDx-PHC</p>
+</div>
+
+<div class="row mb-5">
+    <div class="col-md-8 mx-auto text-center">
+        <h2>About the Platform</h2>
+        <p class="lead">
+            <strong>SynDx-PHC</strong> represents a paradigm shift in clinical decision support systems for infectious disease management in resource-limited settings. Developed by the <strong>Integrated Computational Viromics and Digital Health Analytics</strong> in collaboration with the <strong>Ethiopian Public Health Institute</strong>, this platform bridges the gap between frontline clinical care and public health surveillance.
+        </p>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="feature-card">
+            <div class="feature-icon"><i class="bi bi-bullseye"></i></div>
+            <h4>Our Mission</h4>
+            <p>To empower healthcare providers with intelligent, evidence-based clinical decision support that improves patient outcomes while strengthening national disease surveillance systems.</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="feature-card">
+            <div class="feature-icon"><i class="bi bi-eye"></i></div>
+            <h4>Our Vision</h4>
+            <p>A future where every clinician, regardless of location or resources, has access to expert guidance for infectious disease management, and where real-time data drives public health action.</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="feature-card">
+            <div class="feature-icon"><i class="bi bi-shield-check"></i></div>
+            <h4>Why SynDx Matters</h4>
+            <p>Reducing diagnostic uncertainty in settings with limited laboratory capacity, ensuring consistent application of WHO guidelines, and generating valuable surveillance data.</p>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-5">
+    <div class="col-12">
+        <h3 class="text-center mb-4">Key Features</h3>
+    </div>
+    <div class="col-md-4">
+        <ul class="list-group list-group-flush">
+            <li class="list-group-item"><i class="bi bi-check-circle-fill text-success me-2"></i>WHO 2016 syndromic management algorithms</li>
+            <li class="list-group-item"><i class="bi bi-check-circle-fill text-success me-2"></i>AI-enhanced differential diagnosis (GPT-3.5)</li>
+            <li class="list-group-item"><i class="bi bi-check-circle-fill text-success me-2"></i>Multi-disease symptom screening</li>
+            <li class="list-group-item"><i class="bi bi-check-circle-fill text-success me-2"></i>Automated triage and urgency classification</li>
+        </ul>
+    </div>
+    <div class="col-md-4">
+        <ul class="list-group list-group-flush">
+            <li class="list-group-item"><i class="bi bi-check-circle-fill text-success me-2"></i>Multi-lingual patient SMS support (Amharic, Oromifa, Somali, Tigrinya)</li>
+            <li class="list-group-item"><i class="bi bi-check-circle-fill text-success me-2"></i>Real-time surveillance data</li>
+            <li class="list-group-item"><i class="bi bi-check-circle-fill text-success me-2"></i>Automated outbreak detection</li>
+            <li class="list-group-item"><i class="bi bi-check-circle-fill text-success me-2"></i>Analytics dashboard for program monitoring</li>
+        </ul>
+    </div>
+    <div class="col-md-4">
+        <ul class="list-group list-group-flush">
+            <li class="list-group-item"><i class="bi bi-check-circle-fill text-success me-2"></i>Export functionality for central data archival</li>
+            <li class="list-group-item"><i class="bi bi-check-circle-fill text-success me-2"></i>Shadow mode validation</li>
+            <li class="list-group-item"><i class="bi bi-check-circle-fill text-success me-2"></i>Complete audit trails</li>
+            <li class="list-group-item"><i class="bi bi-check-circle-fill text-success me-2"></i>Printable clinical summaries & prescriptions</li>
+        </ul>
+    </div>
+</div>
+
+<div class="row mb-5">
+    <div class="col-12">
+        <h3 class="text-center mb-4">Clinical Modules</h3>
+    </div>
+    <div class="col-md-6">
+        <div class="feature-card">
+            <h5><i class="bi bi-clipboard2-check text-primary"></i> Universal Screening & Triage</h5>
+            <p>IMCI-based danger sign detection, vital sign assessment, and intelligent routing to appropriate modules. RED/YELLOW/GREEN triage with automatic referral recommendations.</p>
+            <span class="module-badge">RED flags</span>
+            <span class="module-badge">YELLOW flags</span>
+            <span class="module-badge">IMCI thresholds</span>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="feature-card">
+            <h5><i class="bi bi-thermometer-half text-danger"></i> Fever & Malaria</h5>
+            <p>WHO malaria guidelines with RDT interpretation, severe malaria criteria, and appropriate ACT dosing. Integrated TB symptom screening.</p>
+            <span class="module-badge">ACT dosing</span>
+            <span class="module-badge">Severe malaria</span>
+            <span class="module-badge">TB screening</span>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="feature-card">
+            <h5><i class="bi bi-lungs text-primary"></i> Respiratory & TB</h5>
+            <p>IMCI-based pneumonia classification with age-specific fast breathing thresholds. Integrated WHO TB screening criteria and GeneXpert referral.</p>
+            <span class="module-badge">IMCI</span>
+            <span class="module-badge">TB suspects</span>
+            <span class="module-badge">Oxygen saturation</span>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="feature-card">
+            <h5><i class="bi bi-heart text-danger"></i> Maternal Health</h5>
+            <p>WHO ANC guidelines with obstetric danger sign detection, pre-eclampsia assessment, and appropriate referral pathways. RED/YELLOW flag system.</p>
+            <span class="module-badge">ANC schedule</span>
+            <span class="module-badge">Pre-eclampsia</span>
+            <span class="module-badge">Danger signs</span>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="feature-card">
+            <h5><i class="bi bi-droplet text-success"></i> STI (WHO 2016)</h5>
+            <p>Complete syndromic management for urethral discharge, vaginal discharge, genital ulcers, PID, and inguinal bubo. Partner notification and treatment.</p>
+            <span class="module-badge">Ceftriaxone</span>
+            <span class="module-badge">Doxycycline</span>
+            <span class="module-badge">Partner management</span>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="feature-card">
+            <h5><i class="bi bi-droplet-half text-warning"></i> Diarrhea</h5>
+            <p>WHO dehydration assessment with Plans A, B, and C. ORS calculator, IV fluid protocols, and dysentery management with antibiotics.</p>
+            <span class="module-badge">ORS calculator</span>
+            <span class="module-badge">IV fluids</span>
+            <span class="module-badge">Dysentery</span>
+        </div>
+    </div>
+    <div class="col-md-6 mx-auto">
+        <div class="feature-card">
+            <h5><i class="bi bi-heart-pulse text-purple"></i> NCD Screening</h5>
+            <p>WHO PEN protocol for hypertension, diabetes, and cardiovascular risk assessment. BP classification, glucose monitoring, and lifestyle modifications.</p>
+            <span class="module-badge">BP classification</span>
+            <span class="module-badge">Diabetes screening</span>
+            <span class="module-badge">CVD risk</span>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-5">
+    <div class="col-12">
+        <h3 class="text-center mb-4">Technical Architecture</h3>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Safety & Validation</h5>
+            </div>
+            <div class="card-body">
+                <ul>
+                    <li><strong>Safety Layer:</strong> Rule-based triage before any AI suggestions</li>
+                    <li><strong>Bounded AI:</strong> GPT-3.5 confined to module-specific contexts</li>
+                    <li><strong>Shadow Mode:</strong> Parallel validation without affecting decisions</li>
+                    <li><strong>Audit Trails:</strong> Complete traceability of all actions</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Integration & Surveillance</h5>
+            </div>
+            <div class="card-body">
+                <ul>
+                    <li><strong>DHIS2 Ready:</strong> Automated data synchronization</li>
+                    <li><strong>ePHEM Alerts:</strong> Real-time outbreak notification</li>
+                    <li><strong>Multi-lingual SMS:</strong> Patient education in local languages</li>
+                    <li><strong>HMIS Compatible:</strong> National reporting standards</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-5">
+    <div class="col-12">
+        <h3 class="text-center mb-4">Development Timeline</h3>
+        <div class="timeline">
+            <div class="timeline-item">
+                <div class="timeline-date">January 2025</div>
+                <h5>Initial Concept & Prototype</h5>
+                <p>STI-focused syndromic management tool with WHO 2016 guidelines</p>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-date">June 2025</div>
+                <h5>Expansion to PHC Platform</h5>
+                <p>Added Fever, Respiratory, and Maternal modules with IMCI integration</p>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-date">October 2025</div>
+                <h5>AI Integration</h5>
+                <p>GPT-3.5 integration with bounded AI and shadow mode validation</p>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-date">February 2026</div>
+                <h5>SynDx-PHC (v1.0)</h5>
+                <p>Complete PHC platform with 6 clinical modules, analytics, and surveillance</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="team-section">
+    <h3 class="text-center mb-4">Development Partners</h3>
+    <div class="row text-center">
+        <div class="col-md-6">
+            <h5>Integrated Computational Viromics and Digital Health Analytics</h5>
+            <p><i class="bi bi-envelope"></i> info@icvanalytics.org</p>
+            <p><i class="bi bi-globe"></i> icvanalytics.org</p>
+        </div>
+        <div class="col-md-6">
+            <h5>Ethiopian Public Health Institute</h5>
+            <p><i class="bi bi-geo-alt"></i> Addis Ababa, Ethiopia</p>
+            <p><i class="bi bi-envelope"></i> info@ephi.gov.et</p>
+            <p><i class="bi bi-globe"></i> www.ephi.gov.et</p>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-5">
+    <div class="col-12">
+        <div class="alert alert-info text-center">
+            <i class="bi bi-info-circle"></i>
+            <strong>Disclaimer:</strong> SynDx-PHC supports—but does not replace—professional clinical evaluation. 
+            All AI suggestions are bounded by clinical rules and require clinician confirmation. Always verify critical decisions and consult national guidelines for specific contexts.
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12 text-center">
+        <h5>Technical Stack</h5>
+        <p class="text-muted">
+            <span class="badge bg-secondary me-1">Python 3.13</span>
+            <span class="badge bg-secondary me-1">Flask</span>
+            <span class="badge bg-secondary me-1">SQLite</span>
+            <span class="badge bg-secondary me-1">Bootstrap 5</span>
+            <span class="badge bg-secondary me-1">Chart.js</span>
+            <span class="badge bg-secondary me-1">OpenAI GPT-3.5</span>
+            <span class="badge bg-secondary me-1">Nginx</span>
+            <span class="badge bg-secondary me-1">Gunicorn</span>
+        </p>
+    </div>
+</div>
+
+<div class="row mt-3">
+    <div class="col-12 text-center">
+        <p class="text-muted">
+            <i class="bi bi-shield-check"></i> Safety First | 
+            <i class="bi bi-robot"></i> Bounded AI | 
+            <i class="bi bi-eye"></i> Transparent | 
+            <i class="bi bi-translate"></i> Multi-lingual | 
+            <i class="bi bi-envelope"></i> SMS Ready
+        </p>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,257 @@
+{% extends "base.html" %}
+{% block title %}Export Data{% endblock %}
+{% block content %}
+<style>
+.export-card {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 15px;
+    padding: 30px;
+    margin-bottom: 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.3s;
+}
+.export-card:hover {
+    transform: translateY(-5px);
+}
+.export-card i {
+    font-size: 3rem;
+    margin-bottom: 15px;
+}
+.preview-table {
+    max-height: 400px;
+    overflow-y: auto;
+}
+.filter-section {
+    background: #f8f9fa;
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+</style>
+
+<div class="row mb-4">
+    <div class="col">
+        <h2><i class="bi bi-download"></i> Export Data</h2>
+        <p class="text-muted">Download patient data in various formats</p>
+    </div>
+</div>
+
+<!-- Filter Section -->
+<div class="filter-section">
+    <h5 class="mb-3"><i class="bi bi-funnel"></i> Filter Data</h5>
+    <div class="row">
+        <div class="col-md-3">
+            <div class="mb-3">
+                <label>Date From</label>
+                <input type="date" id="dateFrom" class="form-control">
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="mb-3">
+                <label>Date To</label>
+                <input type="date" id="dateTo" class="form-control">
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="mb-3">
+                <label>Diagnosis Method</label>
+                <select id="methodFilter" class="form-control">
+                    <option value="all">All Methods</option>
+                    <option value="who">WHO Guidelines</option>
+                    <option value="ai">AI Diagnosis</option>
+                </select>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="mb-3">
+                <label>Triage Level</label>
+                <select id="triageFilter" class="form-control">
+                    <option value="all">All Triage</option>
+                    <option value="RED">RED - Urgent</option>
+                    <option value="YELLOW">YELLOW - Priority</option>
+                    <option value="GREEN">GREEN - Routine</option>
+                </select>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-12">
+            <button class="btn btn-primary" onclick="previewData()">
+                <i class="bi bi-eye"></i> Preview Data
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Export Options -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="export-card" onclick="exportData('csv')">
+            <i class="bi bi-file-text"></i>
+            <h4>CSV</h4>
+            <p>Comma Separated Values</p>
+            <small>Best for Excel, SPSS</small>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="export-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);" onclick="exportData('json')">
+            <i class="bi bi-code-square"></i>
+            <h4>JSON</h4>
+            <p>JavaScript Object Notation</p>
+            <small>Best for developers</small>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="export-card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);" onclick="exportData('excel')">
+            <i class="bi bi-file-earmark-excel"></i>
+            <h4>Excel</h4>
+            <p>XLSX Format</p>
+            <small>Microsoft Excel</small>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="export-card" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);" onclick="exportData('pdf')">
+            <i class="bi bi-file-pdf"></i>
+            <h4>PDF</h4>
+            <p>Portable Document Format</p>
+            <small>Printable reports</small>
+        </div>
+    </div>
+</div>
+
+<!-- Preview Section -->
+<div class="card" id="previewSection" style="display: none;">
+    <div class="card-header bg-info text-white">
+        <h5 class="mb-0"><i class="bi bi-table"></i> Data Preview (First 10 Records)</h5>
+    </div>
+    <div class="card-body">
+        <div class="preview-table">
+            <table class="table table-sm table-hover" id="previewTable">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Patient</th>
+                        <th>Age</th>
+                        <th>Sex</th>
+                        <th>Method</th>
+                        <th>Diagnosis</th>
+                        <th>Triage</th>
+                    </tr>
+                </thead>
+                <tbody id="previewBody">
+                    <tr>
+                        <td colspan="7" class="text-center">Click preview to see data</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="mt-3 text-end">
+            <span id="recordCount" class="text-muted"></span>
+        </div>
+    </div>
+</div>
+
+<!-- Summary Stats -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="bi bi-info-circle"></i> Export Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Data Included:</h6>
+                        <ul>
+                            <li>Patient demographics (ID, name, age, sex, phone, HIV status)</li>
+                            <li>Encounter details (date, symptoms, risk factors)</li>
+                            <li>Diagnosis information (method, diagnosis, treatment)</li>
+                            <li>Triage assessment (level, score)</li>
+                            <li>Clinical notes</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Export Formats:</h6>
+                        <ul>
+                            <li><strong>CSV:</strong> Compatible with Excel, SPSS, R, Python</li>
+                            <li><strong>JSON:</strong> For API integration and developers</li>
+                            <li><strong>Excel:</strong> Formatted spreadsheet with multiple sheets</li>
+                            <li><strong>PDF:</strong> Printable reports for documentation</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function exportData(format) {
+    const from = document.getElementById('dateFrom').value;
+    const to = document.getElementById('dateTo').value;
+    const method = document.getElementById('methodFilter').value;
+    const triage = document.getElementById('triageFilter').value;
+    
+    let url = `/export/data?format=${format}`;
+    if (from) url += `&from=${from}`;
+    if (to) url += `&to=${to}`;
+    if (method !== 'all') url += `&method=${method}`;
+    if (triage !== 'all') url += `&triage=${triage}`;
+    
+    window.location.href = url;
+}
+
+function previewData() {
+    const from = document.getElementById('dateFrom').value;
+    const to = document.getElementById('dateTo').value;
+    const method = document.getElementById('methodFilter').value;
+    const triage = document.getElementById('triageFilter').value;
+    
+    let url = '/export/preview?';
+    if (from) url += `&from=${from}`;
+    if (to) url += `&to=${to}`;
+    if (method !== 'all') url += `&method=${method}`;
+    if (triage !== 'all') url += `&triage=${triage}`;
+    
+    fetch(url)
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById('previewSection').style.display = 'block';
+            const tbody = document.getElementById('previewBody');
+            tbody.innerHTML = '';
+            
+            if (data.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="text-center">No data found for selected filters</td></tr>';
+                document.getElementById('recordCount').textContent = '0 records found';
+                return;
+            }
+            
+            data.forEach(row => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${row.encounter_date ? row.encounter_date.slice(0,10) : 'N/A'}</td>
+                        <td>${row.patient_name || 'Anonymous'}</td>
+                        <td>${row.age || 'N/A'}</td>
+                        <td>${row.sex || 'N/A'}</td>
+                        <td>
+                            <span class="badge ${row.diagnosis_method === 'ai' ? 'bg-info' : 'bg-success'}">
+                                ${row.diagnosis_method || 'N/A'}
+                            </span>
+                        </td>
+                        <td>${row.diagnosis ? row.diagnosis.slice(0,30) + '...' : 'N/A'}</td>
+                        <td>
+                            <span class="badge ${row.triage === 'RED' ? 'bg-danger' : (row.triage === 'YELLOW' ? 'bg-warning' : 'bg-success')}">
+                                ${row.triage || 'N/A'}
+                            </span>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            document.getElementById('recordCount').textContent = `Showing ${data.length} records`;
+        });
+}
+</script>
+{% endblock %}

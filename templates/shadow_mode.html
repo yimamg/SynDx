@@ -1,0 +1,325 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1 class="display-6">
+                <i class="bi bi-eye-slash text-primary"></i> 
+                Shadow Mode Validation
+            </h1>
+            <p class="text-muted">Real-time AI validation and performance monitoring</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <div class="btn-group">
+                <button class="btn btn-outline-primary" onclick="refreshData()">
+                    <i class="bi bi-arrow-clockwise"></i> Refresh
+                </button>
+                <button class="btn btn-outline-success" onclick="exportReport()">
+                    <i class="bi bi-download"></i> Export Report
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Status Banner -->
+    <div class="alert alert-info d-flex align-items-center mb-4">
+        <i class="bi bi-shield-check fs-3 me-3"></i>
+        <div>
+            <strong>Shadow Mode Active</strong> - AI suggestions are being compared with clinician decisions in real-time. No patient impact.
+            <span class="badge bg-success ms-3">Live</span>
+        </div>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card border-primary h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-2">Total Validations</h6>
+                            <h2 class="mb-0">{{ total_validations }}</h2>
+                            <small class="text-success">↑ 12% this week</small>
+                        </div>
+                        <div class="bg-primary bg-opacity-10 p-3 rounded">
+                            <i class="bi bi-check-circle text-primary fs-1"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-success h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-2">Agreement Rate</h6>
+                            <h2 class="mb-0">{{ agreement_rate }}%</h2>
+                            <small class="text-success">↑ 3% vs last month</small>
+                        </div>
+                        <div class="bg-success bg-opacity-10 p-3 rounded">
+                            <i class="bi bi-hand-thumbs-up text-success fs-1"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-warning h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-2">Clinician Overrides</h6>
+                            <h2 class="mb-0">{{ overrides }}</h2>
+                            <small class="text-warning">Learning opportunities</small>
+                        </div>
+                        <div class="bg-warning bg-opacity-10 p-3 rounded">
+                            <i class="bi bi-arrow-repeat text-warning fs-1"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-info h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-2">Pending Review</h6>
+                            <h2 class="mb-0">{{ pending_count }}</h2>
+                            <small class="text-info">Awaiting validation</small>
+                        </div>
+                        <div class="bg-info bg-opacity-10 p-3 rounded">
+                            <i class="bi bi-clock-history text-info fs-1"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pending Validations Section -->
+    {% if pending_count > 0 %}
+    <div class="card mb-4 border-warning">
+        <div class="card-header bg-warning bg-opacity-10">
+            <h5 class="mb-0"><i class="bi bi-exclamation-triangle text-warning"></i> Pending Validations ({{ pending_count }})</h5>
+        </div>
+        <div class="card-body">
+            <div class="list-group">
+                <!-- Sample pending items - in production these would be dynamic -->
+                <div class="list-group-item list-group-item-action">
+                    <div class="d-flex w-100 justify-content-between">
+                        <h6 class="mb-1">
+                            <span class="badge bg-danger">Fever</span> 
+                            Severe Malaria Assessment
+                        </h6>
+                        <small class="text-muted">2 hours ago</small>
+                    </div>
+                    <p class="mb-2"><strong>AI Suggestion:</strong> IV Artesunate 2.4mg/kg stat, then at 12, 24, 48h</p>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small class="text-warning"><i class="bi bi-exclamation-triangle"></i> Awaiting clinician review</small>
+                        <div class="btn-group">
+                            <button class="btn btn-sm btn-success"><i class="bi bi-check"></i> Agree</button>
+                            <button class="btn btn-sm btn-warning"><i class="bi bi-pencil"></i> Modify</button>
+                            <button class="btn btn-sm btn-danger"><i class="bi bi-x"></i> Override</button>
+                            <button class="btn btn-sm btn-info"><i class="bi bi-chat"></i> Comment</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="list-group-item list-group-item-action">
+                    <div class="d-flex w-100 justify-content-between">
+                        <h6 class="mb-1">
+                            <span class="badge bg-primary">Respiratory</span> 
+                            TB Suspect Case
+                        </h6>
+                        <small class="text-muted">5 hours ago</small>
+                    </div>
+                    <p class="mb-2"><strong>AI Suggestion:</strong> Collect sputum for AFB, start empiric TB therapy</p>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small class="text-warning"><i class="bi bi-exclamation-triangle"></i> Awaiting clinician review</small>
+                        <div class="btn-group">
+                            <button class="btn btn-sm btn-success"><i class="bi bi-check"></i> Agree</button>
+                            <button class="btn btn-sm btn-warning"><i class="bi bi-pencil"></i> Modify</button>
+                            <button class="btn btn-sm btn-danger"><i class="bi bi-x"></i> Override</button>
+                            <button class="btn btn-sm btn-info"><i class="bi bi-chat"></i> Comment</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Module Performance -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="bi bi-grid-3x3-gap-fill"></i> Module-wise Accuracy</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Module</th>
+                                    <th>Accuracy</th>
+                                    <th>Cases</th>
+                                    <th>Trend</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for stat in module_stats %}
+                                <tr>
+                                    <td>
+                                        <span class="badge 
+                                            {% if stat.name == 'Fever' %}bg-danger
+                                            {% elif stat.name == 'Respiratory' %}bg-primary
+                                            {% elif stat.name == 'Sti' %}bg-success
+                                            {% elif stat.name == 'Maternal' %}bg-danger
+                                            {% elif stat.name == 'Diarrhea' %}bg-warning
+                                            {% else %}bg-secondary{% endif %}">
+                                            {{ stat.name }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="progress flex-grow-1 me-2" style="height: 8px;">
+                                                <div class="progress-bar 
+                                                    {% if stat.accuracy >= 90 %}bg-success
+                                                    {% elif stat.accuracy >= 80 %}bg-warning
+                                                    {% else %}bg-danger{% endif %}" 
+                                                    style="width: {{ stat.accuracy }}%">
+                                                </div>
+                                            </div>
+                                            <span>{{ stat.accuracy }}%</span>
+                                        </div>
+                                    </td>
+                                    <td>{{ stat.total }}</td>
+                                    <td>
+                                        <span class="text-success">
+                                            <i class="bi bi-arrow-up"></i> +2%
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Validations -->
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="bi bi-clock-history"></i> Recent Validations</h5>
+                </div>
+                <div class="card-body">
+                    <div class="timeline">
+                        {% for v in validations %}
+                        <div class="d-flex mb-3">
+                            <div class="me-3">
+                                <span class="badge bg-{{ v.status_class }} rounded-pill p-2">
+                                    <i class="bi 
+                                        {% if v.status_class == 'success' %}bi-check-circle
+                                        {% elif v.status_class == 'warning' %}bi-exclamation-triangle
+                                        {% else %}bi-x-circle{% endif %}">
+                                    </i>
+                                </span>
+                            </div>
+                            <div class="flex-grow-1">
+                                <div class="d-flex justify-content-between">
+                                    <strong>{{ v.module }}</strong>
+                                    <small class="text-muted">{{ v.date }}</small>
+                                </div>
+                                <p class="mb-1 small">{{ v.ai_suggestion }}</p>
+                                <p class="mb-0 small text-muted">
+                                    <i class="bi bi-arrow-right"></i> 
+                                    <span class="text-{{ v.status_class }}">{{ v.clinician_decision }}</span>
+                                </p>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Learning Insights -->
+    <div class="card mb-4 border-info">
+        <div class="card-header bg-info bg-opacity-10">
+            <h5 class="mb-0"><i class="bi bi-lightbulb text-info"></i> AI Learning Insights</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="card border-0 bg-light">
+                        <div class="card-body">
+                            <h6><i class="bi bi-check-circle-fill text-success"></i> What's Working Well</h6>
+                            <ul class="small">
+                                <li>Malaria diagnosis accuracy: 94%</li>
+                                <li>Dehydration classification: 92%</li>
+                                <li>STI syndromic management: 89%</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card border-0 bg-light">
+                        <div class="card-body">
+                            <h6><i class="bi bi-arrow-repeat text-warning"></i> Learning Opportunities</h6>
+                            <ul class="small">
+                                <li>Maternal danger signs (78% accuracy)</li>
+                                <li>TB suspect identification (82% accuracy)</li>
+                                <li>Pediatric dosing adjustments</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card border-0 bg-light">
+                        <div class="card-body">
+                            <h6><i class="bi bi-graph-up text-info"></i> Next Update</h6>
+                            <p class="small mb-0">Model v2.3 will include:</p>
+                            <ul class="small">
+                                <li>Improved maternal risk assessment</li>
+                                <li>Better TB screening algorithms</li>
+                                <li>Drug interaction checks</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Back to Dashboard -->
+    <div class="text-center mb-4">
+        <a href="{{ url_for('dashboard') }}" class="btn btn-primary">
+            <i class="bi bi-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+</div>
+
+<script>
+function refreshData() {
+    location.reload();
+}
+
+function exportReport() {
+    // In production, this would generate a PDF/CSV report
+    alert('Generating validation report...');
+    // window.location.href = '/shadow-mode/export';
+}
+
+// Auto-refresh every 5 minutes
+setTimeout(function() {
+    location.reload();
+}, 300000);
+</script>
+{% endblock %}

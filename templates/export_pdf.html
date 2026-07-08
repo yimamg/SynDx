@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SynDx Export Report</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; }
+        h1 { color: #2c3e50; text-align: center; }
+        h2 { color: #34495e; border-bottom: 2px solid #3498db; padding-bottom: 10px; }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        th { background: #3498db; color: white; padding: 10px; text-align: left; }
+        td { padding: 8px; border-bottom: 1px solid #ddd; }
+        tr:hover { background: #f5f5f5; }
+        .header { text-align: center; margin-bottom: 30px; }
+        .footer { text-align: center; margin-top: 50px; color: #7f8c8d; font-size: 0.9em; }
+        .badge {
+            padding: 3px 8px;
+            border-radius: 3px;
+            color: white;
+            font-size: 0.8em;
+        }
+        .badge-red { background: #e74c3c; }
+        .badge-yellow { background: #f39c12; }
+        .badge-green { background: #27ae60; }
+        .badge-ai { background: #3498db; }
+        .badge-who { background: #27ae60; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>SynDx Export Report</h1>
+        <p>Generated: {{ export_date.strftime('%Y-%m-%d %H:%M:%S') }}</p>
+    </div>
+    
+    {% if data %}
+    <h2>Patient Cases ({{ data|length }} records)</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Patient</th>
+                <th>Age/Sex</th>
+                <th>Diagnosis</th>
+                <th>Method</th>
+                <th>Triage</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in data %}
+            <tr>
+                <td>{{ row.encounter_date[:10] if row.encounter_date else 'N/A' }}</td>
+                <td>{{ row.patient_name or 'Anonymous' }}</td>
+                <td>{{ row.age or '?' }}/{{ row.sex or '?' }}</td>
+                <td>{{ row.diagnosis or 'N/A' }}</td>
+                <td>
+                    {% if row.diagnosis_method == 'ai' %}
+                        <span class="badge badge-ai">AI</span>
+                    {% else %}
+                        <span class="badge badge-who">WHO</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if row.triage == 'RED' %}
+                        <span class="badge badge-red">RED</span>
+                    {% elif row.triage == 'YELLOW' %}
+                        <span class="badge badge-yellow">YELLOW</span>
+                    {% else %}
+                        <span class="badge badge-green">GREEN</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="text-center">No data found for the selected criteria.</p>
+    {% endif %}
+    
+    <div class="footer">
+        <p>SynDx - Syndromic Diagnosis System | Generated for clinical records</p>
+    </div>
+</body>
+</html>

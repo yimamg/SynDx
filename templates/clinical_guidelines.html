@@ -1,0 +1,697 @@
+{% extends "base.html" %}
+{% block title %}Clinical Guidelines{% endblock %}
+{% block content %}
+<style>
+.guideline-card {
+    border: 1px solid #dee2e6;
+    border-radius: 15px;
+    margin-bottom: 25px;
+    overflow: hidden;
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+.guideline-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+}
+.guideline-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 15px 20px;
+    font-weight: bold;
+    font-size: 1.3rem;
+}
+.guideline-header i {
+    margin-right: 10px;
+}
+.guideline-body {
+    padding: 25px;
+    background: white;
+}
+.treatment-box {
+    background-color: #f8f9fa;
+    border-left: 4px solid #28a745;
+    padding: 15px;
+    margin: 15px 0;
+    border-radius: 5px;
+    font-family: 'Courier New', monospace;
+}
+.alert-box {
+    background-color: #fff3cd;
+    border-left: 4px solid #ffc107;
+    padding: 15px;
+    margin: 15px 0;
+    border-radius: 5px;
+}
+.danger-box {
+    background-color: #f8d7da;
+    border-left: 4px solid #dc3545;
+    padding: 15px;
+    margin: 15px 0;
+    border-radius: 5px;
+}
+.module-tabs {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+}
+.module-tab-btn {
+    background: white;
+    border: 1px solid #dee2e6;
+    border-radius: 25px;
+    padding: 8px 20px;
+    margin: 5px;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-weight: 500;
+}
+.module-tab-btn:hover {
+    background: #667eea;
+    color: white;
+    border-color: #667eea;
+}
+.module-tab-btn.active {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+}
+.quick-ref-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 15px 0;
+}
+.quick-ref-table th {
+    background-color: #4a5568;
+    color: white;
+    padding: 12px;
+    text-align: left;
+}
+.quick-ref-table td {
+    padding: 10px;
+    border-bottom: 1px solid #dee2e6;
+}
+.quick-ref-table tr:hover {
+    background-color: #f8f9fa;
+}
+</style>
+
+<div class="row mb-4">
+    <div class="col">
+        <h2><i class="bi bi-journal-text"></i> Clinical Guidelines</h2>
+        <p class="text-muted">WHO 2016 Guidelines and National Protocols for Primary Health Care</p>
+    </div>
+</div>
+
+<!-- Quick Module Navigation -->
+<div class="module-tabs text-center">
+    <span class="module-tab-btn active" onclick="showModule('all')">All Guidelines</span>
+    <span class="module-tab-btn" onclick="showModule('screening')">Screening & Triage</span>
+    <span class="module-tab-btn" onclick="showModule('fever')">Fever & Malaria</span>
+    <span class="module-tab-btn" onclick="showModule('respiratory')">Respiratory & TB</span>
+    <span class="module-tab-btn" onclick="showModule('maternal')">Maternal Health</span>
+    <span class="module-tab-btn" onclick="showModule('sti')">STI (WHO 2016)</span>
+    <span class="module-tab-btn" onclick="showModule('diarrhea')">Diarrhea</span>
+    <span class="module-tab-btn" onclick="showModule('ncd')">NCD Screening</span>
+</div>
+
+<!-- Quick Reference Summary Table -->
+<div class="card mb-4">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0"><i class="bi bi-table"></i> Quick Reference Summary</h5>
+    </div>
+    <div class="card-body">
+        <table class="quick-ref-table">
+            <thead>
+                <tr>
+                    <th>Module</th>
+                    <th>Key Syndromes</th>
+                    <th>First-Line Treatment</th>
+                    <th>When to Refer</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Screening</strong></td>
+                    <td>Universal danger signs</td>
+                    <td>Stabilize and refer if RED</td>
+                    <td>Any RED flag</td>
+                </tr>
+                <tr>
+                    <td><strong>Fever</strong></td>
+                    <td>Malaria, Severe malaria, Febrile illness</td>
+                    <td>ACT (Artemether-Lumefantrine)</td>
+                    <td>Severe malaria criteria</td>
+                </tr>
+                <tr>
+                    <td><strong>Respiratory</strong></td>
+                    <td>Pneumonia, Severe pneumonia, TB</td>
+                    <td>Amoxicillin 40mg/kg bid x5d</td>
+                    <td>Danger signs, SpO2 <90%</td>
+                </tr>
+                <tr>
+                    <td><strong>Maternal</strong></td>
+                    <td>Pre-eclampsia, Obstetric danger signs</td>
+                    <td>BP control, Magnesium sulfate</td>
+                    <td>BP ≥160/110, seizures</td>
+                </tr>
+                <tr>
+                    <td><strong>STI</strong></td>
+                    <td>Urethral/Vaginal discharge, Genital ulcer</td>
+                    <td>Ceftriaxone + Doxycycline</td>
+                    <td>Treatment failure, pregnancy</td>
+                </tr>
+                <tr>
+                    <td><strong>Diarrhea</strong></td>
+                    <td>Dehydration (A/B/C), Dysentery</td>
+                    <td>ORS, Zinc, IV fluids</td>
+                    <td>Severe dehydration (Plan C)</td>
+                </tr>
+                <tr>
+                    <td><strong>NCD</strong></td>
+                    <td>Hypertension, Diabetes</td>
+                    <td>Lifestyle, medication</td>
+                    <td>BP ≥180/120, glucose ≥300</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- All Guidelines Section -->
+<div id="all-guidelines">
+    <!-- SCREENING & TRIAGE GUIDELINES -->
+    <div class="guideline-card" data-module="screening">
+        <div class="guideline-header">
+            <i class="bi bi-clipboard2-check"></i> Universal Screening & Triage
+        </div>
+        <div class="guideline-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5 class="text-danger"><i class="bi bi-exclamation-triangle"></i> RED DANGER SIGNS (Immediate Referral)</h5>
+                    <ul>
+                        <li>Convulsions / Seizures</li>
+                        <li>Unconscious / Lethargic</li>
+                        <li>Unable to drink / breastfeed</li>
+                        <li>Vomiting everything</li>
+                        <li>Severe respiratory distress</li>
+                        <li>Severe bleeding</li>
+                        <li>Central cyanosis</li>
+                        <li>Shock (cold extremities, weak pulse)</li>
+                    </ul>
+                    
+                    <h5 class="mt-4 text-warning"><i class="bi bi-exclamation-diamond"></i> YELLOW DANGER SIGNS (Priority)</h5>
+                    <ul>
+                        <li>Fever > 39°C</li>
+                        <li>Hypothermia < 35.5°C</li>
+                        <li>Chest indrawing</li>
+                        <li>Fast breathing (age-specific)</li>
+                        <li>Some dehydration</li>
+                        <li>Severe malnutrition (MUAC < 11.5cm)</li>
+                        <li>Jaundice</li>
+                        <li>Severe pallor (severe anemia)</li>
+                    </ul>
+                </div>
+                <div class="col-md-6">
+                    <h5><i class="bi bi-activity"></i> IMCI Fast Breathing Thresholds</h5>
+                    <table class="table table-sm">
+                        <thead class="table-primary">
+                            <tr>
+                                <th>Age Group</th>
+                                <th>Fast Breathing</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>0-2 months</td><td>≥ 60 / min</td></tr>
+                            <tr><td>2-12 months</td><td>≥ 50 / min</td></tr>
+                            <tr><td>12-60 months</td><td>≥ 40 / min</td></tr>
+                            <tr><td>>5 years</td><td>≥ 30 / min</td></tr>
+                        </tbody>
+                    </table>
+                    
+                    <h5 class="mt-3"><i class="bi bi-heart-pulse"></i> Vital Sign Thresholds</h5>
+                    <ul>
+                        <li><strong>Temperature:</strong> ≥39°C = +3 points, ≥38°C = +1 point</li>
+                        <li><strong>Heart Rate:</strong> >140 = +2, >120 = +1, <50 = +2</li>
+                        <li><strong>Respiratory Rate:</strong> >30 = +2, >24 = +1</li>
+                        <li><strong>Blood Pressure:</strong> <90 systolic = +3, >160 = +2</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FEVER & MALARIA GUIDELINES -->
+    <div class="guideline-card" data-module="fever">
+        <div class="guideline-header">
+            <i class="bi bi-thermometer-half"></i> Fever & Malaria
+        </div>
+        <div class="guideline-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5>WHO Malaria Classification</h5>
+                    <table class="table table-sm">
+                        <thead class="table-danger">
+                            <tr>
+                                <th>Type</th>
+                                <th>Criteria</th>
+                                <th>Treatment</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Uncomplicated Malaria</td>
+                                <td>Fever + positive RDT, able to take oral meds</td>
+                                <td>ACT (Artemether-Lumefantrine)</td>
+                            </tr>
+                            <tr>
+                                <td>Severe Malaria</td>
+                                <td>Positive test + impaired consciousness, respiratory distress, convulsions, shock, jaundice, bleeding</td>
+                                <td>IV Artesunate 2.4mg/kg at 0,12,24,48h</td>
+                            </tr>
+                            <tr>
+                                <td>Malaria in Pregnancy</td>
+                                <td>Confirmed malaria in pregnant woman</td>
+                                <td>1st trimester: Quinine + Clindamycin<br>2nd/3rd trimester: ACT</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    
+                    <div class="treatment-box">
+                        <strong>ACT Dosing (Artemether-Lumefantrine):</strong><br>
+                        5-14kg: 1 tab twice daily x3 days<br>
+                        15-24kg: 2 tabs twice daily x3 days<br>
+                        25-34kg: 3 tabs twice daily x3 days<br>
+                        >34kg: 4 tabs twice daily x3 days
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <h5>Severe Malaria Criteria</h5>
+                    <div class="danger-box">
+                        <ul class="mb-0">
+                            <li>Impaired consciousness</li>
+                            <li>Respiratory distress</li>
+                            <li>Multiple convulsions</li>
+                            <li>Shock (BP <90/60)</li>
+                            <li>Jaundice</li>
+                            <li>Abnormal bleeding</li>
+                            <li>Severe anemia (Hb <5)</li>
+                            <li>Pulmonary edema</li>
+                        </ul>
+                    </div>
+                    
+                    <h5 class="mt-3">TB Screening in Fever</h5>
+                    <div class="alert-box">
+                        <strong>Suspect TB if:</strong>
+                        <ul>
+                            <li>Cough ≥2 weeks + fever, night sweats, weight loss</li>
+                            <li>HIV positive with any TB symptom</li>
+                            <li>Known TB contact</li>
+                            <li>Hemoptysis</li>
+                        </ul>
+                        <strong>→ Refer for GeneXpert</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RESPIRATORY & TB GUIDELINES -->
+    <div class="guideline-card" data-module="respiratory">
+        <div class="guideline-header">
+            <i class="bi bi-lungs"></i> Respiratory & TB
+        </div>
+        <div class="guideline-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5>IMCI Pneumonia Classification</h5>
+                    <table class="table table-sm">
+                        <thead class="table-primary">
+                            <tr>
+                                <th>Classification</th>
+                                <th>Criteria</th>
+                                <th>Management</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Very Severe Disease</td>
+                                <td>Danger signs, cyanosis, stridor, SpO2 <90%</td>
+                                <td>Immediate referral, 1st dose antibiotics</td>
+                            </tr>
+                            <tr>
+                                <td>Severe Pneumonia</td>
+                                <td>Chest indrawing, fast breathing in young infants</td>
+                                <td>Refer or intensive home care</td>
+                            </tr>
+                            <tr>
+                                <td>Pneumonia</td>
+                                <td>Fast breathing (age-specific)</td>
+                                <td>Home care with antibiotics</td>
+                            </tr>
+                            <tr>
+                                <td>No Pneumonia</td>
+                                <td>Cough or cold, no fast breathing</td>
+                                <td>Home care, no antibiotics</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    
+                    <div class="treatment-box">
+                        <strong>Antibiotics for Pneumonia:</strong><br>
+                        Children: Amoxicillin 40mg/kg twice daily x5d<br>
+                        Adults: Amoxicillin 500mg three times daily x5d
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <h5>TB Screening Criteria</h5>
+                    <table class="table table-sm">
+                        <thead class="table-warning">
+                            <tr>
+                                <th>Population</th>
+                                <th>Screening Criteria</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>General population</td>
+                                <td>Cough ≥2 weeks + fever, night sweats, weight loss</td>
+                            </tr>
+                            <tr>
+                                <td>People living with HIV</td>
+                                <td>Any of: cough, fever, night sweats, weight loss</td>
+                            </tr>
+                            <tr>
+                                <td>Contacts</td>
+                                <td>Any TB symptom</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    
+                    <div class="alert-box">
+                        <strong>TB Treatment (First-line):</strong><br>
+                        2 months HRZE (Isoniazid, Rifampicin, Pyrazinamide, Ethambutol)<br>
+                        4 months HR (Isoniazid, Rifampicin)
+                    </div>
+                    
+                    <div class="danger-box mt-2">
+                        <strong>Drug-resistant TB:</strong> Refer to specialized center
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MATERNAL HEALTH GUIDELINES -->
+    <div class="guideline-card" data-module="maternal">
+        <div class="guideline-header">
+            <i class="bi bi-heart"></i> Maternal Health
+        </div>
+        <div class="guideline-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5>WHO ANC Schedule</h5>
+                    <div class="treatment-box">
+                        <strong>4 Visits:</strong><br>
+                        1st: <12 weeks - Confirmation, dating, baseline<br>
+                        2nd: 20-26 weeks - Anatomy scan, glucose<br>
+                        3rd: 28-32 weeks - Growth, BP, glucose<br>
+                        4th: 36-38 weeks - Presentation, birth plan
+                    </div>
+                    
+                    <h5 class="mt-3 text-danger">RED DANGER SIGNS (Immediate Referral)</h5>
+                    <ul>
+                        <li>Vaginal bleeding</li>
+                        <li>Convulsions</li>
+                        <li>Unconsciousness</li>
+                        <li>Severe headache with blurred vision</li>
+                        <li>Severe abdominal pain</li>
+                        <li>Difficulty breathing</li>
+                        <li>Fever >38°C</li>
+                    </ul>
+                </div>
+                <div class="col-md-6">
+                    <h5 class="text-warning">YELLOW WARNING SIGNS (Priority)</h5>
+                    <ul>
+                        <li>Facial/hand edema</li>
+                        <li>Reduced fetal movements</li>
+                        <li>Severe vomiting</li>
+                        <li>Persistent headache</li>
+                        <li>Visual disturbances</li>
+                        <li>Dysuria/UTI symptoms</li>
+                    </ul>
+                    
+                    <h5 class="mt-3">Pre-eclampsia Management</h5>
+                    <table class="table table-sm">
+                        <tr>
+                            <td>Mild (BP 140-159/90-109)</td>
+                            <td>Monitor, consider referral</td>
+                        </tr>
+                        <tr>
+                            <td>Severe (BP ≥160/110)</td>
+                            <td>Urgent referral, IV antihypertensives</td>
+                        </tr>
+                    </table>
+                    
+                    <div class="treatment-box mt-2">
+                        <strong>MgSO4 for Eclampsia:</strong><br>
+                        4g IV over 5-10 min, then 1g/hour IV<br>
+                        or 10g IM (5g in each buttock)
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- STI GUIDELINES (WHO 2016) -->
+    <div class="guideline-card" data-module="sti">
+        <div class="guideline-header">
+            <i class="bi bi-droplet"></i> STI Syndromic Management (WHO 2016)
+        </div>
+        <div class="guideline-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5>Urethral Discharge Syndrome</h5>
+                    <div class="treatment-box">
+                        <strong>Treatment:</strong><br>
+                        Ceftriaxone 500mg IM single dose<br>
+                        + Doxycycline 100mg PO bid x7d
+                    </div>
+                    
+                    <h5 class="mt-3">Vaginal Discharge Syndrome</h5>
+                    <div class="treatment-box">
+                        <strong>High Risk:</strong><br>
+                        Ceftriaxone 500mg IM + Doxycycline 100mg bid x7d<br>
+                        + Metronidazole 500mg bid x7d<br><br>
+                        <strong>Low Risk:</strong><br>
+                        Metronidazole 500mg bid x7d + Fluconazole 150mg single dose
+                    </div>
+                    
+                    <h5 class="mt-3">Pelvic Inflammatory Disease (PID)</h5>
+                    <div class="treatment-box">
+                        Ceftriaxone 500mg IM + Doxycycline 100mg bid x14d<br>
+                        + Metronidazole 500mg bid x14d
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <h5>Genital Ulcer Disease</h5>
+                    <div class="treatment-box">
+                        <strong>Syphilis:</strong> Benzathine Penicillin G 2.4MU IM single dose<br>
+                        <strong>HSV:</strong> Acyclovir 400mg tid x7-10d<br>
+                        <strong>Chancroid:</strong> Azithromycin 1g PO single dose
+                    </div>
+                    
+                    <h5>Inguinal Bubo</h5>
+                    <div class="treatment-box">
+                        Doxycycline 100mg bid x21d<br>
+                        Aspirate fluctuant nodes
+                    </div>
+                    
+                    <h5>Epididymo-orchitis</h5>
+                    <div class="treatment-box">
+                        Ceftriaxone 500mg IM + Doxycycline 100mg bid x14d
+                    </div>
+                    
+                    <div class="alert-box mt-2">
+                        <strong>Partner Management:</strong> Treat all partners within 60 days
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DIARRHEA GUIDELINES -->
+    <div class="guideline-card" data-module="diarrhea">
+        <div class="guideline-header">
+            <i class="bi bi-droplet-half"></i> Diarrhea Management
+        </div>
+        <div class="guideline-body">
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="card border-success">
+                        <div class="card-header bg-success text-white">
+                            <h6 class="mb-0">Plan A: No Dehydration</h6>
+                        </div>
+                        <div class="card-body">
+                            <ul class="mb-0">
+                                <li>Give more fluids than usual</li>
+                                <li>Continue feeding</li>
+                                <li>Give ORS after each loose stool</li>
+                                <li>Zinc 20mg/day x10-14d</li>
+                                <li>Return if not better in 3 days</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card border-warning">
+                        <div class="card-header bg-warning">
+                            <h6 class="mb-0">Plan B: Some Dehydration</h6>
+                        </div>
+                        <div class="card-body">
+                            <ul class="mb-0">
+                                <li>ORS 75ml/kg over 4 hours</li>
+                                <li>Reassess after 4 hours</li>
+                                <li>If improved → Plan A</li>
+                                <li>If still some dehydration → repeat Plan B</li>
+                                <li>If severe → move to Plan C</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card border-danger">
+                        <div class="card-header bg-danger text-white">
+                            <h6 class="mb-0">Plan C: Severe Dehydration</h6>
+                        </div>
+                        <div class="card-body">
+                            <ul class="mb-0">
+                                <li>IV fluids immediately</li>
+                                <li>Ringer's Lactate or Normal Saline</li>
+                                <li>Infants: 30ml/kg in 1st hour, then 70ml/kg over 5h</li>
+                                <li>Children: 30ml/kg in 30min, then 70ml/kg over 2.5h</li>
+                                <li>Adults: 100ml/kg over 3-4h</li>
+                                <li>Start ORS when able to drink</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row mt-3">
+                <div class="col-12">
+                    <div class="alert-box">
+                        <strong>Dysentery (blood in stool):</strong> Add antibiotics - Ciprofloxacin 15mg/kg twice daily x5d or Azithromycin 12mg/kg once daily x5d
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- NCD SCREENING GUIDELINES -->
+    <div class="guideline-card" data-module="ncd">
+        <div class="guideline-header">
+            <i class="bi bi-heart-pulse"></i> NCD Screening (WHO PEN)
+        </div>
+        <div class="guideline-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5>Blood Pressure Classification</h5>
+                    <table class="table table-sm">
+                        <thead class="table-primary">
+                            <tr>
+                                <th>Category</th>
+                                <th>Systolic</th>
+                                <th>Diastolic</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Normal</td><td>&lt;120</td><td>&lt;80</td></tr>
+                            <tr><td>Elevated</td><td>120-129</td><td>&lt;80</td></tr>
+                            <tr><td>Stage 1 HTN</td><td>130-139</td><td>80-89</td></tr>
+                            <tr><td>Stage 2 HTN</td><td>≥140</td><td>≥90</td></tr>
+                            <tr><td>Crisis</td><td>≥180</td><td>≥120</td></tr>
+                        </tbody>
+                    </table>
+                    
+                    <div class="treatment-box">
+                        <strong>First-line Antihypertensives:</strong><br>
+                        Thiazide diuretic, ACE inhibitor, or CCB
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <h5>Diabetes Classification</h5>
+                    <table class="table table-sm">
+                        <thead class="table-primary">
+                            <tr>
+                                <th>Category</th>
+                                <th>Fasting Glucose</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Normal</td><td>&lt;100 mg/dL</td></tr>
+                            <tr><td>Pre-diabetes</td><td>100-125 mg/dL</td></tr>
+                            <tr><td>Diabetes</td><td>≥126 mg/dL</td></tr>
+                        </tbody>
+                    </table>
+                    
+                    <div class="treatment-box">
+                        <strong>Metformin Dosing:</strong><br>
+                        Start 500mg twice daily, increase gradually<br>
+                        Target HbA1c <7%
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row mt-3">
+                <div class="col-12">
+                    <h5>Cardiovascular Risk Factors</h5>
+                    <div class="row">
+                        <div class="col-md-3">
+                            <span class="badge bg-danger p-2">Smoking</span>
+                        </div>
+                        <div class="col-md-3">
+                            <span class="badge bg-danger p-2">Obesity (BMI>30)</span>
+                        </div>
+                        <div class="col-md-3">
+                            <span class="badge bg-danger p-2">Physical inactivity</span>
+                        </div>
+                        <div class="col-md-3">
+                            <span class="badge bg-danger p-2">Family history</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function showModule(module) {
+    // Update active tab
+    document.querySelectorAll('.module-tab-btn').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    event.target.classList.add('active');
+    
+    // Show/hide guidelines based on module
+    if (module === 'all') {
+        document.querySelectorAll('[data-module]').forEach(el => {
+            el.style.display = 'block';
+        });
+    } else {
+        document.querySelectorAll('[data-module]').forEach(el => {
+            if (el.getAttribute('data-module') === module) {
+                el.style.display = 'block';
+            } else {
+                el.style.display = 'none';
+            }
+        });
+    }
+}
+
+// Print functionality
+function printGuidelines() {
+    window.print();
+}
+</script>
+{% endblock %}

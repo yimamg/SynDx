@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Prescription - {{ case.patient_name }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
+    <style>
+        @media print {
+            .no-print { display: none; }
+            .print-area { background: white; }
+            body { background: white; }
+            .editable-field { border: none !important; background: none !important; }
+        }
+        .prescription-box {
+            border: 2px solid #333;
+            padding: 30px;
+            margin: 20px;
+            border-radius: 10px;
+            background: white;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .editable-field {
+            background-color: #fff9e6;
+            border: 1px dashed #ffc107;
+            padding: 8px;
+            min-height: 30px;
+            border-radius: 4px;
+            transition: all 0.3s;
+        }
+        .editable-field:focus {
+            background-color: #fff3cd;
+            outline: 2px solid #ffc107;
+            border: none;
+        }
+        .rx-header {
+            border-bottom: 2px solid #dc3545;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+        }
+        .signature-line {
+            border-top: 2px solid #333;
+            width: 250px;
+            margin-top: 50px;
+        }
+        .ai-commentary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        .ai-commentary i {
+            font-size: 2rem;
+            margin-right: 10px;
+        }
+        .medication-row {
+            background-color: #f8f9fa;
+            transition: all 0.3s;
+        }
+        .medication-row:hover {
+            background-color: #e9ecef;
+        }
+        .btn-action {
+            margin: 2px;
+            transition: all 0.3s;
+        }
+        .btn-action:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        .watermark {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            opacity: 0.1;
+            font-size: 8rem;
+            z-index: -1;
+            transform: rotate(-15deg);
+            color: #6c757d;
+        }
+    </style>
+</head>
+<body>
+    <!-- Watermark -->
+    <div class="watermark no-print">Rx</div>
+
+    <div class="container mt-4">
+        <!-- Action Buttons - No Print -->
+        <div class="row no-print mb-3">
+            <div class="col">
+                <div class="btn-group" role="group">
+                    <button onclick="window.print()" class="btn btn-primary btn-action">
+                        <i class="bi bi-printer"></i> Print
+                    </button>
+                    <button onclick="enableEditing()" class="btn btn-warning btn-action">
+                        <i class="bi bi-pencil"></i> Edit
+                    </button>
+                    <button onclick="saveEdits()" class="btn btn-success btn-action">
+                        <i class="bi bi-save"></i> Save
+                    </button>
+                    <button onclick="resetForm()" class="btn btn-secondary btn-action">
+                        <i class="bi bi-arrow-counterclockwise"></i> Reset
+                    </button>
+                    <button onclick="generateAIPrescription()" class="btn btn-info btn-action">
+                        <i class="bi bi-robot"></i> AI Suggest
+                    </button>
+                </div>
+                <a href="{{ url_for('clinical_summary') }}" class="btn btn-secondary btn-action float-end">
+                    <i class="bi bi-arrow-left"></i> Back
+                </a>
+            </div>
+        </div>
+        
+        <!-- Prescription Box -->
+        <div class="prescription-box" id="prescription-content">
+            <!-- Header -->
+            <div class="rx-header">
+                <div class="row">
+                    <div class="col-6">
+                        <h2 class="text-primary">SynDx Health Center</h2>
+                        <p class="text-muted">
+                            <i class="bi bi-geo-alt"></i> Addis Ababa, Ethiopia<br>
+                            <i class="bi bi-telephone"></i> +251-XXX-XXXXXX<br>
+                            <i class="bi bi-envelope"></i> rx@syndx.health
+                        </p>
+                    </div>
+                    <div class="col-6 text-end">
+                        <h1 class="text-danger" style="font-size: 4rem; font-family: 'Times New Roman';">Rx</h1>
+                        <p class="text-muted">
+                            <i class="bi bi-calendar"></i> Date: <span id="date-field" contenteditable="false">{{ case.date }}</span><br>
+                            <i class="bi bi-hash"></i> #: {{ case.module_type|upper }}-{{ case.id }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Patient Information -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <h5 class="bg-light p-2 rounded"><i class="bi bi-person-badge"></i> Patient Information</h5>
+                    <table class="table table-bordered table-hover">
+                        <tr>
+                            <th width="150" class="bg-light">Name:</th>
+                            <td><span id="patient-name" class="editable-field" contenteditable="false">{{ case.patient_name }}</span></td>
+                            <th width="150" class="bg-light">Age/Sex:</th>
+                            <td>
+                                <span id="patient-age" class="editable-field" contenteditable="false">{{ case.age }}</span> / 
+                                <span id="patient-sex" class="editable-field" contenteditable="false">{{ case.sex|default('Unknown') }}</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th class="bg-light">Module:</th>
+                            <td colspan="3"><span class="badge bg-primary">{{ case.module_type|upper }}</span></td>
+                        </tr>
+                        <tr>
+                            <th class="bg-light">Diagnosis:</th>
+                            <td colspan="3">
+                                <strong><span id="diagnosis-field" class="editable-field" contenteditable="false">{{ case.diagnosis }}</span></strong>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- AI Clinical Summary -->
+            <div class="ai-commentary">
+                <div class="d-flex align-items-center">
+                    <i class="bi bi-robot"></i>
+                    <div>
+                        <h5 class="mb-1">AI Clinical Summary</h5>
+                        <p id="ai-summary" class="mb-0" contenteditable="false">
+                            {{ case.ai_commentary|default('Based on WHO guidelines, manage according to clinical presentation.') }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Medications -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <h5 class="bg-light p-2 rounded"><i class="bi bi-capsule"></i> Medications</h5>
+                    <table class="table table-bordered" id="medications-table">
+                        <thead class="table-primary">
+                            <tr>
+                                <th>Medication</th>
+                                <th>Dosage</th>
+                                <th>Frequency</th>
+                                <th>Duration</th>
+                                <th class="no-print" width="100">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="medications-body">
+                            <tr class="medication-row" id="med-row-1">
+                                <td><span class="editable-field" contenteditable="false">{{ case.treatment or case.medications or 'As per protocol' }}</span></td>
+                                <td><span class="editable-field" contenteditable="false">{{ case.dosage|default('Standard dosing') }}</span></td>
+                                <td><span class="editable-field" contenteditable="false">As directed</span></td>
+                                <td><span class="editable-field" contenteditable="false">{{ case.follow_up }}</span></td>
+                                <td class="no-print text-center">
+                                    <button class="btn btn-sm btn-danger" onclick="removeRow(this)"><i class="bi bi-trash"></i></button>
+                                    <button class="btn btn-sm btn-primary" onclick="duplicateRow(this)"><i class="bi bi-copy"></i></button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <button class="btn btn-sm btn-success no-print" onclick="addMedicationRow()">
+                        <i class="bi bi-plus-circle"></i> Add Medication
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Instructions -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <h5 class="bg-light p-2 rounded"><i class="bi bi-card-text"></i> Instructions</h5>
+                    <div class="editable-field" id="instructions-field" contenteditable="false">
+                        {{ case.instructions|default('Take medications as prescribed. Complete full course even if feeling better. Return immediately if symptoms worsen.') }}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Follow-up & Notes -->
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <h5 class="bg-light p-2 rounded"><i class="bi bi-clock-history"></i> Follow-up</h5>
+                    <div class="editable-field" id="followup-field" contenteditable="false">
+                        {{ case.follow_up_instructions|default('Return in ' + case.follow_up) }}
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <h5 class="bg-light p-2 rounded"><i class="bi bi-pencil-square"></i> Additional Notes</h5>
+                    <div class="editable-field" id="notes-field" contenteditable="false">
+                        {{ case.notes|default('') }}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Signatures -->
+            <div class="row mt-5">
+                <div class="col-6">
+                    <div class="signature-line"></div>
+                    <p class="text-muted"><i class="bi bi-pen"></i> Doctor's Signature</p>
+                </div>
+                <div class="col-6 text-end">
+                    <p class="mb-0">
+                        <strong>Dr. <span id="doctor-field" class="editable-field" contenteditable="false">{{ case.doctor }}</span></strong><br>
+                        <small class="text-muted"><i class="bi bi-stethoscope"></i> Clinical Officer</small>
+                    </p>
+                    <p class="text-muted mt-2">
+                        <i class="bi bi-shield-check"></i> License: MED-{{ session.get('user_id', '0000') }}
+                    </p>
+                </div>
+            </div>
+            
+            <!-- Validity -->
+            <div class="row mt-3">
+                <div class="col-12 text-center">
+                    <small class="text-muted">
+                        <i class="bi bi-exclamation-circle"></i> 
+                        This prescription is valid only for the named patient. Dispense as written.
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let editing = false;
+        let originalData = {};
+
+        // Store original data on load
+        window.onload = function() {
+            originalData = {
+                patient_name: document.getElementById('patient-name').innerText,
+                age: document.getElementById('patient-age').innerText,
+                sex: document.getElementById('patient-sex').innerText,
+                diagnosis: document.getElementById('diagnosis-field').innerText,
+                ai_summary: document.getElementById('ai-summary').innerText,
+                doctor: document.getElementById('doctor-field').innerText,
+                instructions: document.getElementById('instructions-field').innerText,
+                followup: document.getElementById('followup-field').innerText,
+                notes: document.getElementById('notes-field').innerText
+            };
+        };
+        
+        function enableEditing() {
+            editing = true;
+            document.querySelectorAll('[contenteditable]').forEach(el => {
+                el.setAttribute('contenteditable', 'true');
+                el.classList.add('editable-field');
+            });
+            showNotification('Editing enabled - Click fields to edit', 'info');
+        }
+        
+        function disableEditing() {
+            editing = false;
+            document.querySelectorAll('[contenteditable]').forEach(el => {
+                el.setAttribute('contenteditable', 'false');
+                el.classList.remove('editable-field');
+            });
+        }
+        
+        function showNotification(message, type) {
+            const notification = document.createElement('div');
+            notification.className = `alert alert-${type} alert-dismissible fade show position-fixed top-0 end-0 m-3 no-print`;
+            notification.style.zIndex = '9999';
+            notification.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" onclick="this.parentElement.remove()"></button>
+            `;
+            document.body.appendChild(notification);
+            setTimeout(() => notification.remove(), 3000);
+        }
+        
+        function saveEdits() {
+            // Collect all edited data
+            const editedData = {
+                patient_name: document.getElementById('patient-name').innerText,
+                age: document.getElementById('patient-age').innerText,
+                sex: document.getElementById('patient-sex').innerText,
+                diagnosis: document.getElementById('diagnosis-field').innerText,
+                ai_summary: document.getElementById('ai-summary').innerText,
+                doctor: document.getElementById('doctor-field').innerText,
+                instructions: document.getElementById('instructions-field').innerText,
+                followup: document.getElementById('followup-field').innerText,
+                notes: document.getElementById('notes-field').innerText,
+                medications: []
+            };
+            
+            // Collect medications
+            const rows = document.querySelectorAll('#medications-body tr');
+            rows.forEach((row, index) => {
+                const cells = row.querySelectorAll('td');
+                if (cells.length >= 4) {
+                    editedData.medications.push({
+                        medication: cells[0]?.innerText || '',
+                        dosage: cells[1]?.innerText || '',
+                        frequency: cells[2]?.innerText || '',
+                        duration: cells[3]?.innerText || ''
+                    });
+                }
+            });
+            
+            // Here you would send this to a save endpoint
+            console.log('Saving edits:', editedData);
+            
+            // Save to localStorage as backup
+            localStorage.setItem('prescription_edits', JSON.stringify(editedData));
+            
+            showNotification('Changes saved locally', 'success');
+            disableEditing();
+        }
+        
+        function resetForm() {
+            if (confirm('Reset all changes?')) {
+                document.getElementById('patient-name').innerText = originalData.patient_name;
+                document.getElementById('patient-age').innerText = originalData.age;
+                document.getElementById('patient-sex').innerText = originalData.sex;
+                document.getElementById('diagnosis-field').innerText = originalData.diagnosis;
+                document.getElementById('ai-summary').innerText = originalData.ai_summary;
+                document.getElementById('doctor-field').innerText = originalData.doctor;
+                document.getElementById('instructions-field').innerText = originalData.instructions;
+                document.getElementById('followup-field').innerText = originalData.followup;
+                document.getElementById('notes-field').innerText = originalData.notes;
+                
+                // Reset medications to single row
+                const tbody = document.getElementById('medications-body');
+                tbody.innerHTML = `
+                    <tr class="medication-row" id="med-row-1">
+                        <td><span class="editable-field" contenteditable="false">{{ case.treatment or 'As per protocol' }}</span></td>
+                        <td><span class="editable-field" contenteditable="false">Standard dosing</span></td>
+                        <td><span class="editable-field" contenteditable="false">As directed</span></td>
+                        <td><span class="editable-field" contenteditable="false">{{ case.follow_up }}</span></td>
+                        <td class="no-print text-center">
+                            <button class="btn btn-sm btn-danger" onclick="removeRow(this)"><i class="bi bi-trash"></i></button>
+                            <button class="btn btn-sm btn-primary" onclick="duplicateRow(this)"><i class="bi bi-copy"></i></button>
+                        </td>
+                    </tr>
+                `;
+                
+                showNotification('Reset to original', 'info');
+                disableEditing();
+            }
+        }
+        
+        function addMedicationRow() {
+            const tbody = document.getElementById('medications-body');
+            const rowCount = tbody.children.length + 1;
+            const newRow = document.createElement('tr');
+            newRow.className = 'medication-row';
+            newRow.id = `med-row-${rowCount}`;
+            newRow.innerHTML = `
+                <td><span class="editable-field" contenteditable="true"></span></td>
+                <td><span class="editable-field" contenteditable="true"></span></td>
+                <td><span class="editable-field" contenteditable="true"></span></td>
+                <td><span class="editable-field" contenteditable="true"></span></td>
+                <td class="no-print text-center">
+                    <button class="btn btn-sm btn-danger" onclick="removeRow(this)"><i class="bi bi-trash"></i></button>
+                    <button class="btn btn-sm btn-primary" onclick="duplicateRow(this)"><i class="bi bi-copy"></i></button>
+                </td>
+            `;
+            tbody.appendChild(newRow);
+        }
+        
+        function removeRow(button) {
+            if (document.querySelectorAll('#medications-body tr').length > 1) {
+                if (confirm('Remove this medication?')) {
+                    const row = button.closest('tr');
+                    row.remove();
+                }
+            } else {
+                showNotification('Cannot remove last medication row', 'warning');
+            }
+        }
+        
+        function duplicateRow(button) {
+            const row = button.closest('tr');
+            const newRow = row.cloneNode(true);
+            const rowCount = document.querySelectorAll('#medications-body tr').length + 1;
+            newRow.id = `med-row-${rowCount}`;
+            
+            // Clear the content in the new row
+            newRow.querySelectorAll('[contenteditable]').forEach(el => {
+                el.innerText = '';
+            });
+            
+            row.parentNode.appendChild(newRow);
+        }
+        
+        function generateAIPrescription() {
+            showNotification('AI generating prescription suggestions...', 'info');
+            
+            // Simulate AI generation - in production, this would call your AI service
+            setTimeout(() => {
+                const aiSuggestions = {
+                    medications: [
+                        { name: 'Amoxicillin', dosage: '500mg', frequency: '3x daily', duration: '7 days' },
+                        { name: 'Paracetamol', dosage: '1000mg', frequency: '4x daily', duration: '3 days' }
+                    ],
+                    instructions: 'Take with food. Complete full course. Return if no improvement in 48 hours.'
+                };
+                
+                // Update first medication row
+                const firstRow = document.querySelector('#medications-body tr');
+                if (firstRow) {
+                    const cells = firstRow.querySelectorAll('td');
+                    if (cells.length >= 4) {
+                        cells[0].innerText = aiSuggestions.medications[0].name;
+                        cells[1].innerText = aiSuggestions.medications[0].dosage;
+                        cells[2].innerText = aiSuggestions.medications[0].frequency;
+                        cells[3].innerText = aiSuggestions.medications[0].duration;
+                    }
+                }
+                
+                // Add second medication
+                addMedicationRow();
+                const rows = document.querySelectorAll('#medications-body tr');
+                if (rows.length > 1) {
+                    const cells = rows[1].querySelectorAll('td');
+                    cells[0].innerText = aiSuggestions.medications[1].name;
+                    cells[1].innerText = aiSuggestions.medications[1].dosage;
+                    cells[2].innerText = aiSuggestions.medications[1].frequency;
+                    cells[3].innerText = aiSuggestions.medications[1].duration;
+                }
+                
+                document.getElementById('instructions-field').innerText = aiSuggestions.instructions;
+                
+                showNotification('AI suggestions applied!', 'success');
+            }, 1500);
+        }
+        
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey || e.metaKey) {
+                if (e.key === 's') {
+                    e.preventDefault();
+                    saveEdits();
+                } else if (e.key === 'e') {
+                    e.preventDefault();
+                    enableEditing();
+                } else if (e.key === 'p') {
+                    e.preventDefault();
+                    window.print();
+                }
+            }
+        });
+        
+        // Initialize with editing disabled
+        disableEditing();
+    </script>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

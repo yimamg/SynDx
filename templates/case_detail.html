@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+{% block title %}Case Details{% endblock %}
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h2><i class="bi bi-file-text"></i> Case Details</h2>
+        <p class="text-muted">Encounter #{{ encounter.id }}</p>
+    </div>
+    <div class="col text-end">
+        <a href="{{ url_for('case_history') }}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Back
+        </a>
+        <button class="btn btn-primary" onclick="window.print()">
+            <i class="bi bi-printer"></i> Print
+        </button>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-person"></i> Patient Information</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tr>
+                        <th width="40%">Patient ID:</th>
+                        <td>{{ encounter.patient_id }}</td>
+                    </tr>
+                    <tr>
+                        <th>Name:</th>
+                        <td>{{ encounter.patient_name or 'Anonymous' }}</td>
+                    </tr>
+                    <tr>
+                        <th>Age:</th>
+                        <td>{{ encounter.age }} years</td>
+                    </tr>
+                    <tr>
+                        <th>Sex:</th>
+                        <td>{{ encounter.sex }}</td>
+                    </tr>
+                    <tr>
+                        <th>Phone:</th>
+                        <td>{{ encounter.phone or 'Not provided' }}</td>
+                    </tr>
+                    <tr>
+                        <th>HIV Status:</th>
+                        <td>
+                            <span class="badge {% if encounter.hiv_status == 'Positive' %}bg-danger{% else %}bg-success{% endif %}">
+                                {{ encounter.hiv_status or 'Unknown' }}
+                            </span>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="bi bi-clipboard-data"></i> Encounter Information</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tr>
+                        <th width="40%">Date:</th>
+                        <td>{{ encounter.encounter_date }}</td>
+                    </tr>
+                    <tr>
+                        <th>Method:</th>
+                        <td>
+                            {% if encounter.diagnosis_method == 'ai' %}
+                                <span class="badge bg-info">AI-Powered</span>
+                            {% else %}
+                                <span class="badge bg-success">WHO Guidelines</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Triage:</th>
+                        <td>
+                            {% if encounter.triage == 'RED' %}
+                                <span class="badge bg-danger">RED (Score: {{ encounter.triage_score }}/10)</span>
+                            {% elif encounter.triage == 'YELLOW' %}
+                                <span class="badge bg-warning">YELLOW (Score: {{ encounter.triage_score }}/10)</span>
+                            {% else %}
+                                <span class="badge bg-success">GREEN (Score: {{ encounter.triage_score }}/10)</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card mb-4">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="bi bi-droplet"></i> Clinical Presentation</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Symptoms:</h6>
+                        <div class="alert alert-info">
+                            {% if encounter.symptoms %}
+                                {% for symptom in encounter.symptoms.split(',') %}
+                                    <span class="badge bg-secondary me-1">{{ symptom }}</span>
+                                {% endfor %}
+                            {% else %}
+                                <span class="text-muted">No symptoms recorded</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Risk Factors:</h6>
+                        <div class="alert alert-warning">
+                            {% if encounter.risks %}
+                                {% for risk in encounter.risks.split(',') %}
+                                    <span class="badge bg-secondary me-1">{{ risk }}</span>
+                                {% endfor %}
+                            {% else %}
+                                <span class="text-muted">No risk factors recorded</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                {% if encounter.notes %}
+                <div class="row mt-3">
+                    <div class="col-12">
+                        <h6>Clinical Notes:</h6>
+                        <div class="alert alert-secondary">
+                            {{ encounter.notes }}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-check-circle"></i> Diagnosis & Treatment</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-8">
+                        <h6>Diagnosis:</h6>
+                        <p class="lead">{{ encounter.diagnosis or 'Not specified' }}</p>
+                        
+                        <h6 class="mt-3">Treatment Plan:</h6>
+                        <div class="alert alert-success">
+                            {{ encounter.treatment or 'No treatment recorded' }}
+                        </div>
+                        
+                        <h6 class="mt-3">Follow-up:</h6>
+                        <p>{{ encounter.follow_up or 'Standard follow-up' }}</p>
+                    </div>
+                    <div class="col-md-4">
+                        {% if encounter.ai_response %}
+                        <div class="card bg-light">
+                            <div class="card-header">
+                                <i class="bi bi-robot"></i> AI Response
+                            </div>
+                            <div class="card-body">
+                                <pre class="small" style="white-space: pre-wrap;">{{ encounter.ai_response }}</pre>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12 text-center">
+        <a href="{{ url_for('sti_diagnosis') }}" class="btn btn-success">
+            <i class="bi bi-plus-circle"></i> New Diagnosis
+        </a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,367 @@
+{% extends "base.html" %}
+
+{% block title %}Analytics Dashboard{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h2><i class="bi bi-graph-up"></i> Analytics Dashboard</h2>
+        <p class="text-muted">Real-time surveillance and epidemiological trends</p>
+    </div>
+    <div class="col-auto">
+        <select class="form-control" id="timeRange" onchange="refreshCharts()">
+            <option value="7">Last 7 Days</option>
+            <option value="30" selected>Last 30 Days</option>
+            <option value="90">Last 90 Days</option>
+            <option value="365">Last Year</option>
+        </select>
+    </div>
+</div>
+
+<!-- Key Metrics -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <h5 class="card-title">Total Cases</h5>
+                <h2 id="totalCases">0</h2>
+                <small>Last 30 days</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <h5 class="card-title">Active Cases</h5>
+                <h2 id="activeCases">0</h2>
+                <small>Pending follow-up</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <h5 class="card-title">Follow-up Rate</h5>
+                <h2 id="followupRate">0%</h2>
+                <small>Completed follow-ups</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body">
+                <h5 class="card-title">AI Usage</h5>
+                <h2 id="aiUsage">0%</h2>
+                <small>Diagnosis with AI</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row 1 -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-pie-chart"></i> Cases by Syndrome</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="syndromeChart" style="height: 300px;"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-bar-chart"></i> Triage Distribution</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="triageChart" style="height: 300px;"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row 2 -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-graph-up"></i> Cases Over Time</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="trendChart" style="height: 300px;"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-people"></i> Demographic Distribution</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="demographicChart" style="height: 300px;"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row 3 -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-exclamation-triangle"></i> Risk Factors</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="riskChart" style="height: 300px;"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-droplet"></i> Common Symptoms</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="symptomChart" style="height: 300px;"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Heat Map / Geographic Distribution -->
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-map"></i> Geographic Distribution (Simulated)</h5>
+            </div>
+            <div class="card-body">
+                <div style="height: 400px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 10px; padding: 20px; color: white; text-align: center;">
+                    <h4>Regional STI Surveillance Map</h4>
+                    <p>Interactive map showing case distribution by region</p>
+                    <div class="row mt-4">
+                        <div class="col-md-3">
+                            <h5>Addis Ababa</h5>
+                            <h3>245</h3>
+                        </div>
+                        <div class="col-md-3">
+                            <h5>Oromia</h5>
+                            <h3>412</h3>
+                        </div>
+                        <div class="col-md-3">
+                            <h5>Amhara</h5>
+                            <h3>289</h3>
+                        </div>
+                        <div class="col-md-3">
+                            <h5>Tigray</h5>
+                            <h3>156</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Alert Section -->
+<div class="row">
+    <div class="col-md-12">
+        <div class="card bg-danger text-white">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <i class="bi bi-exclamation-triangle-fill fs-1 me-3"></i>
+                    <div>
+                        <h5 class="mb-1">Public Health Alert</h5>
+                        <p class="mb-0">Increased cases of Urethral Discharge Syndrome detected in the last 7 days. Consider targeted awareness campaign.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+let charts = {};
+
+document.addEventListener('DOMContentLoaded', function() {
+    refreshCharts();
+});
+
+function refreshCharts() {
+    const days = document.getElementById('timeRange').value;
+    
+    // Simulate data loading
+    updateMetrics();
+    renderSyndromeChart();
+    renderTriageChart();
+    renderTrendChart();
+    renderDemographicChart();
+    renderRiskChart();
+    renderSymptomChart();
+}
+
+function updateMetrics() {
+    document.getElementById('totalCases').textContent = '1,247';
+    document.getElementById('activeCases').textContent = '89';
+    document.getElementById('followupRate').textContent = '76%';
+    document.getElementById('aiUsage').textContent = '34%';
+}
+
+function renderSyndromeChart() {
+    const ctx = document.getElementById('syndromeChart').getContext('2d');
+    if (charts.syndrome) charts.syndrome.destroy();
+    
+    charts.syndrome = new Chart(ctx, {
+        type: 'pie',
+        data: {
+            labels: ['Urethral Discharge', 'Vaginal Discharge', 'PID', 'Genital Ulcer', 'Other'],
+            datasets: [{
+                data: [412, 389, 156, 98, 45],
+                backgroundColor: ['#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4', '#FFEAA7']
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { position: 'bottom' }
+            }
+        }
+    });
+}
+
+function renderTriageChart() {
+    const ctx = document.getElementById('triageChart').getContext('2d');
+    if (charts.triage) charts.triage.destroy();
+    
+    charts.triage = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: ['RED - Urgent', 'YELLOW - Priority', 'GREEN - Routine'],
+            datasets: [{
+                data: [89, 412, 746],
+                backgroundColor: ['#dc3545', '#ffc107', '#28a745']
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { position: 'bottom' }
+            }
+        }
+    });
+}
+
+function renderTrendChart() {
+    const ctx = document.getElementById('trendChart').getContext('2d');
+    if (charts.trend) charts.trend.destroy();
+    
+    const days = Array.from({length: 30}, (_, i) => `Day ${i+1}`);
+    const data = Array.from({length: 30}, () => Math.floor(Math.random() * 50) + 20);
+    
+    charts.trend = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: days,
+            datasets: [{
+                label: 'Daily Cases',
+                data: data,
+                borderColor: '#0d6efd',
+                tension: 0.1,
+                fill: false
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { display: false }
+            }
+        }
+    });
+}
+
+function renderDemographicChart() {
+    const ctx = document.getElementById('demographicChart').getContext('2d');
+    if (charts.demographic) charts.demographic.destroy();
+    
+    charts.demographic = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: ['15-24', '25-34', '35-44', '45+'],
+            datasets: [{
+                label: 'Male',
+                data: [245, 312, 189, 98],
+                backgroundColor: '#0d6efd'
+            }, {
+                label: 'Female',
+                data: [289, 356, 201, 112],
+                backgroundColor: '#dc3545'
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { position: 'bottom' }
+            }
+        }
+    });
+}
+
+function renderRiskChart() {
+    const ctx = document.getElementById('riskChart').getContext('2d');
+    if (charts.risk) charts.risk.destroy();
+    
+    charts.risk = new Chart(ctx, {
+        type: 'horizontalBar',
+        data: {
+            labels: ['Unprotected Sex', 'Multiple Partners', 'New Partner', 'Partner with STI', 'Age <25'],
+            datasets: [{
+                data: [78, 65, 54, 42, 38],
+                backgroundColor: '#ffc107'
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                xAxes: [{
+                    ticks: {
+                        beginAtZero: true,
+                        max: 100,
+                        callback: function(value) {
+                            return value + '%';
+                        }
+                    }
+                }]
+            }
+        }
+    });
+}
+
+function renderSymptomChart() {
+    const ctx = document.getElementById('symptomChart').getContext('2d');
+    if (charts.symptom) charts.symptom.destroy();
+    
+    charts.symptom = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: ['Discharge', 'Dysuria', 'Pain', 'Ulcer', 'Itching'],
+            datasets: [{
+                data: [412, 356, 298, 156, 134],
+                backgroundColor: '#20c997'
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { display: false }
+            }
+        }
+    });
+}
+</script>
+{% endblock %}

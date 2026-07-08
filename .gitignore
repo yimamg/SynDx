@@ -1,0 +1,56 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environments
+venv/
+syndx_env/
+
+# Database and local data
+*.db
+
+# Environment secrets
+.env
+
+# Logs
+logs/
+*.log
+
+# Git metadata
+.git/
+
+# Backup files
+*.backup
+*.backup.*
+*.corrupted*
+*.working*
+*.FULLY_WORKING*
+*.previous*
+*.minimal*
+
+# Backup folders
+backups/
+backup_*/
+synDx_backup_*/
+
+# Archive files
+*.tar.gz
+
+# Temporary files
+.DS_Store
+*.swp
+
+# Local notes/files
+Navigate
+
+# Template backup variants
+templates/*.backup*
+templates/*.corrupted*
+templates/*.working*
+templates/*.FULLY_WORKING*
+templates/*.v1.0.final
+templates/cookies.txt
+templates/Update
+templates/in
+templates/sti_diagnosis
